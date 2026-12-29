@@ -3,10 +3,12 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const PHASES = ['Untap', 'Upkeep', 'Draw', 'Main 1', 'Beginning of combat', 'Declare attackers', 'Declare blockers', 'First strike damage', 'Combat damage', 'End of combat', 'Main 2', 'End step', 'Cleanup'];
 const MILLION = 1e6;
+// Java Forge's pace: about 90 million CPU cycles per turn, taken at 4 GHz
+const FORGE_TURNS_PER_CORE_SECOND = 4e9 / 90e6;
 
 let DECKS = [], CARDS = {}, module = null;
 const cores = Math.max(1, Math.min(navigator.hardwareConcurrency || 4, 32));
-const S = { running: false, mode: 'h2h', games: 0, turns: 0, last: 0, elapsed: 0, mElapsed: 0, seed: 1, crashes: 0,
+const S = { running: false, mode: 'h2h', games: 0, turns: 0, forgeTurns: 0, last: 0, elapsed: 0, mElapsed: 0, seed: 1, crashes: 0,
   hist: [], h2h: null, grid: null, million: 0, millionDone: false, want: Math.max(1, cores - 1) };
 
 // ---------- workers ----------
@@ -87,7 +89,7 @@ function stop() { S.running = false; $('start').textContent = 'Start'; $('start'
 // ---------- numbers on screen ----------
 const rateLog = []; let shown = 0, lastText = 0, lastMilestone = 0;
 function numbers(now) {
-  if (S.running) { const d = (now - S.last) / 1000; S.elapsed += d; if (S.mode === 'million') S.mElapsed += d; } S.last = now;
+  if (S.running) { const d = (now - S.last) / 1000; S.elapsed += d; if (S.mode === 'million') S.mElapsed += d; S.forgeTurns += d * pool.filter((w) => !w.retire).length * FORGE_TURNS_PER_CORE_SECOND; } S.last = now;
   rateLog.push([now, S.games]); while (rateLog.length > 2 && now - rateLog[0][0] > 1500) rateLog.shift();
   shown += (S.games - shown) * 0.18; if (S.games - shown < 1) shown = S.games;
   if (now - lastText < 50) return; lastText = now;
@@ -97,6 +99,10 @@ function numbers(now) {
   $('turns').textContent = fmt(S.turns);
   $('avg').textContent = S.games ? (S.turns / S.games).toFixed(1) : '0';
   $('clock').textContent = S.elapsed.toFixed(1) + 's';
+  const tpg = S.games ? S.turns / S.games : 17; const jf = S.forgeTurns / tpg;
+  $('rsCount').textContent = fmt(shown); $('jfCount').textContent = jf < 1000 ? jf.toFixed(1) : fmt(jf);
+  $('jfBar').style.width = (shown ? Math.min(100, (100 * jf) / shown) : 0) + '%';
+  if (S.forgeTurns > 0 && S.turns > 0) $('times').textContent = fmt(S.turns / S.forgeTurns) + 'x';
   const m = Math.pow(10, Math.floor(Math.log10(Math.max(1, S.games))));
   if (m >= 10000 && m > lastMilestone) { lastMilestone = m; $('count').animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' }); }
 }

@@ -25,6 +25,19 @@ h1 .unit { display: block; font-size: clamp(22px, 3.4vw, 40px); letter-spacing: 
 .stats div { background: rgba(17, 15, 29, .8); border: 1px solid var(--line); border-radius: 12px; padding: 12px 20px; min-width: 150px; backdrop-filter: blur(6px); }
 .stats .num { display: block; font-size: 28px; font-weight: 700; }
 .stats label { color: var(--dim); font-size: 13px; }
+.versus { max-width: 760px; margin: 28px auto 0; background: rgba(12, 10, 22, .9); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; text-align: left; }
+.vrow { display: grid; grid-template-columns: 190px 1fr 150px; gap: 12px; align-items: center; margin: 6px 0; }
+.vname { font-weight: 700; font-size: 14px; }
+.vrow.jf .vname { color: var(--dim); }
+.vbar { height: 14px; border-radius: 7px; background: var(--bg); overflow: hidden; }
+.vbar i { display: block; height: 100%; width: 0; border-radius: 7px; }
+#rsBar { width: 100%; background: linear-gradient(90deg, var(--hot), var(--gold), var(--cool)); box-shadow: 0 0 16px rgba(255, 61, 127, .5); }
+#jfBar { background: #8a84a8; min-width: 2px; }
+.vrow .num { text-align: right; font-size: 20px; font-weight: 700; }
+.vrow.jf .num { color: var(--dim); }
+.vnote { margin: 10px 0 0; color: var(--dim); font-size: 15px; text-align: center; }
+.vnote b { color: var(--gold); font-size: 22px; }
+@media (max-width: 700px) { .vrow { grid-template-columns: 1fr 110px; } .vbar { grid-column: 1 / -1; grid-row: 2; } }
 .go { margin-top: 28px; display: flex; gap: 20px; justify-content: center; align-items: center; flex-wrap: wrap; }
 button { font: inherit; cursor: pointer; }
 .big { font-size: 20px; font-weight: 800; padding: 14px 44px; border: 0; border-radius: 999px; color: #0b0a12;
@@ -111,6 +124,7 @@ select { font: inherit; font-weight: 600; background: var(--bg); color: var(--in
   .zone.hand { height: 44px; }
   .life { font-size: 22px; }
   .stats div { min-width: 0; flex: 1 1 40%; }
+  .stats .num { font-size: 20px; }
   .hero { padding-top: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
