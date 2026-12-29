@@ -33,7 +33,7 @@ taskset -c 21 ./target/release/bench 300 50 21          # benchmark: cycles per 
 
 ## Recordings
 
-The recordings are 2.3 GB, so they're release assets, not in git. Unpack them into `oracle/cases/`.
+The recordings are 2.3 GB, so they're [release assets](https://github.com/GrahamGoudeau/forge-rs/releases/tag/recordings-2026-12-29), not in git. Unpack all three into `oracle/cases/`.
 
 To make new recordings you need Java Forge. The recorder (`oracle/build.sh`, `rec.sh`, `stream.sh`) expects a Forge 2.0.16 build at `$FORGE_LAB/engine/forge`. The recordings here were made with some speed patches to Forge that aren't in this repo.
 
