@@ -1,0 +1,1165 @@
+@@ a/abandoned_air_temple.txt
+Name:Abandoned Air Temple
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ This land enters tapped unless you control a basic land.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.Basic+YouCtrl | ConditionCompare$ EQ0
+A:AB$ Mana | Cost$ T | Produced$ W | SpellDescription$ Add {W}.
+A:AB$ PutCounterAll | Cost$ 3 W T | ValidCards$ Creature.YouCtrl | CounterType$ P1P1 | CounterNum$ 1 | AILogic$ AtEOTOrBlock | SpellDescription$ Put a +1/+1 counter on each creature you control.
+Oracle:This land enters tapped unless you control a basic land.\n{T}: Add {W}.\n{3}{W}, {T}: Put a +1/+1 counter on each creature you control.
+
+@@ a/adanto_vanguard.txt
+Name:Adanto Vanguard
+ManaCost:1 W
+Types:Creature Vampire Soldier
+PT:1/1
+S:Mode$ Continuous | AffectedDefined$ Self | Affected$ Creature.attacking | AddPower$ 2 | Description$ As long as CARDNAME is attacking, it gets +2/+0.
+A:AB$ Pump | Cost$ PayLife<4> | Defined$ Self | KW$ Indestructible | SpellDescription$ CARDNAME gains indestructible until end of turn. (Damage and effects that say "destroy" don't destroy it.)
+AI:RemoveDeck:All
+Oracle:As long as Adanto Vanguard is attacking, it gets +2/+0.\nPay 4 life: Adanto Vanguard gains indestructible until end of turn. (Damage and effects that say "destroy" don't destroy it.)
+
+@@ a/air_elemental.txt
+Name:Air Elemental
+ManaCost:3 U U
+Types:Creature Elemental
+PT:4/4
+K:Flying
+Oracle:Flying
+
+@@ a/ancestral_anger.txt
+Name:Ancestral Anger
+ManaCost:R
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature | KW$ Trample | NumAtt$ +X | SubAbility$ DBDraw | SpellDescription$ Until end of turn, target creature gains trample and gets +X/+0, where X is 1 plus the number of cards named Ancestral Anger in your graveyard.
+SVar:DBDraw:DB$ Draw | SpellDescription$ Draw a card.
+SVar:X:Count$ValidGraveyard Card.YouOwn+namedAncestral Anger/Plus.1
+DeckHints:Name$Ancestral Anger
+Oracle:Until end of turn, target creature gains trample and gets +X/+0, where X is 1 plus the number of cards named Ancestral Anger in your graveyard.\nDraw a card.
+
+@@ b/ball_lightning.txt
+Name:Ball Lightning
+ManaCost:R R R
+Types:Creature Elemental
+PT:6/1
+K:Trample
+K:Haste
+T:Mode$ Phase | Phase$ End of Turn | TriggerZones$ Battlefield | Execute$ TrigSac | TriggerDescription$ At the beginning of the end step, sacrifice CARDNAME.
+SVar:TrigSac:DB$ Sacrifice | SacValid$ Self
+SVar:EndOfTurnLeavePlay:True
+SVar:PlayMain1:TRUE
+DeckHas:Ability$Sacrifice
+Oracle:Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nHaste (This creature can attack and {T} as soon as it comes under your control.)\nAt the beginning of the end step, sacrifice Ball Lightning.
+
+@@ b/balmor_battlemage_captain.txt
+Name:Balmor, Battlemage Captain
+ManaCost:U R
+Types:Legendary Creature Bird Wizard
+PT:1/3
+K:Flying
+T:Mode$ SpellCast | ValidCard$ Instant,Sorcery | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPumpAll | TriggerDescription$ Whenever you cast an instant or sorcery spell, creatures you control get +1/+0 and gain trample until end of turn.
+SVar:TrigPumpAll:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | KW$ Trample
+DeckNeeds:Type$Instant|Sorcery
+Oracle:Flying\nWhenever you cast an instant or sorcery spell, creatures you control get +1/+0 and gain trample until end of turn.
+
+@@ b/benalish_marshal.txt
+Name:Benalish Marshal
+ManaCost:W W W
+Types:Creature Human Knight
+PT:3/3
+S:Mode$ Continuous | Affected$ Creature.Other+YouCtrl | AddPower$ 1 | AddToughness$ 1 | Description$ Other creatures you control get +1/+1.
+SVar:PlayMain1:TRUE
+Oracle:Other creatures you control get +1/+1.
+
+@@ b/brainstorm.txt
+Name:Brainstorm
+ManaCost:U
+Types:Instant
+A:SP$ Draw | NumCards$ 3 | StackDescription$ {p:You} draws three cards, | SpellDescription$ Draw three cards, then put two cards from your hand on top of your library in any order. | SubAbility$ ChangeZoneDB
+SVar:ChangeZoneDB:DB$ ChangeZone | Origin$ Hand | Destination$ Library | ChangeNum$ 2 | Mandatory$ True | Reorder$ True | StackDescription$ then puts two cards from their hand on top of their library in any order.
+Oracle:Draw three cards, then put two cards from your hand on top of your library in any order.
+
+@@ b/burst_lightning.txt
+Name:Burst Lightning
+ManaCost:R
+Types:Instant
+K:Kicker:4
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ WasKicked | SpellDescription$ CARDNAME deals 2 damage to any target. If CARDNAME was kicked, it deals 4 damage instead.
+SVar:WasKicked:Count$Kicked.4.2
+Oracle:Kicker {4} (You may pay an additional {4} as you cast this spell.)\nBurst Lightning deals 2 damage to any target. If this spell was kicked, it deals 4 damage instead.
+
+@@ c/callous_sell_sword_burn_together.txt
+Name:Callous Sell-Sword
+ManaCost:1 B
+Types:Creature Human Soldier
+PT:2/2
+K:etbCounter:P1P1:X:no Condition:CARDNAME enters with a +1/+1 counter on it for each creature that died under your control this turn.
+SVar:X:Count$ThisTurnEntered_Graveyard_from_Battlefield_Creature.YouCtrl
+DeckHints:Ability$Graveyard
+DeckHas:Ability$Counters|Sacrifice
+AlternateMode:Adventure
+Oracle:Callous Sell-Sword enters with a +1/+1 counter on it for each creature that died under your control this turn.
+
+ALTERNATE
+
+Name:Burn Together
+ManaCost:R
+Types:Sorcery Adventure
+A:SP$ Pump | ValidTgts$ Creature.YouCtrl | RememberObjects$ ThisTargetedCard | AILogic$ PowerDmg | TgtPrompt$ Select target creature you control | SubAbility$ DBDamage | SpellDescription$ Target creature you control deals damage equal to its power to any other target. Then sacrifice it.
+SVar:DBDamage:DB$ DealDamage | AILogic$ PowerDmg | ValidTgts$ Any | TgtPrompt$ Select any other target | DamageSource$ ParentTarget | NumDmg$ X | TargetUnique$ True | SubAbility$ DBSac
+SVar:DBSac:DB$ SacrificeAll | Defined$ Remembered | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:X:ParentTargeted$CardPower
+Oracle:Target creature you control deals damage equal to its power to any other target. Then sacrifice it.
+
+@@ c/consult_the_star_charts.txt
+Name:Consult the Star Charts
+ManaCost:1 U
+Types:Instant
+K:Kicker:1 U
+A:SP$ Dig | DigNum$ X | ChangeNum$ Y | NoReveal$ True | RestRandomOrder$ True | SpellDescription$ Look at the top X cards of your library, where X is the number of lands you control. Put one of those cards into your hand. If this spell was kicked, put two of those cards into your hand instead. Put the rest on the bottom of your library in a random order.
+SVar:X:Count$Valid Land.YouCtrl
+SVar:Y:Count$Kicked.2.1
+Oracle:Kicker {1}{U} (You may pay an additional {1}{U} as you cast this spell.)\nLook at the top X cards of your library, where X is the number of lands you control. Put one of those cards into your hand. If this spell was kicked, put two of those cards into your hand instead. Put the rest on the bottom of your library in a random order.
+
+@@ c/cori_mountain_monastery.txt
+Name:Cori Mountain Monastery
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ This land enters tapped unless you control a Plains or an Island.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Plains.YouCtrl,Island.YouCtrl | ConditionCompare$ EQ0
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add {R}.
+A:AB$ Dig | Cost$ 3 R T | Defined$ You | DigNum$ 1 | ChangeNum$ All | DestinationZone$ Exile | RememberChanged$ True | SubAbility$ DBEffect | SpellDescription$ Exile the top card of your library. Until the end of your next turn, you may play that card.
+SVar:DBEffect:DB$ Effect | StaticAbilities$ StaticMayPlay | Duration$ UntilTheEndOfYourNextTurn | RememberObjects$ Remembered | ForgetOnMoved$ Exile | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+SVar:StaticMayPlay:Mode$ Continuous | Affected$ Card.IsRemembered | AffectedZone$ Exile | MayPlay$ True | Description$ Until the end of your next turn, you may play that card.
+Oracle:This land enters tapped unless you control a Plains or an Island.\n{T}: Add {R}.\n{3}{R}, {T}: Exile the top card of your library. Until the end of your next turn, you may play that card.
+
+@@ c/counterspell.txt
+Name:Counterspell
+ManaCost:U U
+Types:Instant
+A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | SpellDescription$ Counter target spell.
+Oracle:Counter target spell.
+
+@@ c/craw_wurm.txt
+Name:Craw Wurm
+ManaCost:4 G G
+Types:Creature Wurm
+PT:6/4
+Oracle:
+
+@@ d/dark_ritual.txt
+Name:Dark Ritual
+ManaCost:B
+Types:Instant
+A:SP$ Mana | Produced$ B | Amount$ 3 | AILogic$ ManaRitual | AINoRecursiveCheck$ True | SpellDescription$ Add {B}{B}{B}.
+Oracle:Add {B}{B}{B}.
+
+@@ d/day_of_judgment.txt
+Name:Day of Judgment
+ManaCost:2 W W
+Types:Sorcery
+A:SP$ DestroyAll | ValidCards$ Creature | SpellDescription$ Destroy all creatures.
+Oracle:Destroy all creatures.
+
+@@ d/daydream.txt
+Name:Daydream
+ManaCost:W
+Types:Sorcery
+A:SP$ ChangeZone | ValidTgts$ Creature.YouCtrl | ValidTgtsDesc$ creature you control | Origin$ Battlefield | Destination$ Exile | RememberChanged$ True | SubAbility$ DBReturn | SpellDescription$ Exile target creature you control, then return that card to the battlefield under its owner's control with a +1/+1 counter on it.
+SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ All | Destination$ Battlefield | WithCountersType$ P1P1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+K:Flashback:2 W
+Oracle:Exile target creature you control, then return that card to the battlefield under its owner's control with a +1/+1 counter on it.\nFlashback {2}{W} (You may cast this card from your graveyard for its flashback cost. Then exile it.)
+
+@@ d/delver_of_secrets_insectile_aberration.txt
+Name:Delver of Secrets
+ManaCost:U
+Types:Creature Human Wizard
+PT:1/1
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPeek | TriggerDescription$ At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform CARDNAME.
+SVar:TrigPeek:DB$ PeekAndReveal | PeekAmount$ 1 | RevealOptional$ True | RememberRevealed$ True | AILogic$ InstantOrSorcery | SubAbility$ DBTransform
+SVar:DBTransform:DB$ SetState | Defined$ Self | Mode$ Transform | ConditionDefined$ Remembered | ConditionPresent$ Card.Instant,Card.Sorcery | ConditionCompare$ EQ1 | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+DeckHints:Type$Instant|Sorcery
+AlternateMode:DoubleFaced
+Oracle:At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform Delver of Secrets.
+
+ALTERNATE
+
+Name:Insectile Aberration
+ManaCost:no cost
+Colors:blue
+Types:Creature Human Insect
+PT:3/2
+K:Flying
+Oracle:Flying
+
+@@ d/doom_blade.txt
+Name:Doom Blade
+ManaCost:1 B
+Types:Instant
+A:SP$ Destroy | ValidTgts$ Creature.nonBlack | TgtPrompt$ Select target nonblack creature | SpellDescription$ Destroy target nonblack creature.
+Oracle:Destroy target nonblack creature.
+
+@@ d/drake_hatcher.txt
+Name:Drake Hatcher
+ManaCost:1 U
+Types:Creature Human Wizard
+PT:1/3
+K:Vigilance
+K:Prowess
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | TriggerZones$ Battlefield | CombatDamage$ True | Execute$ TrigPutCounter | TriggerDescription$ Whenever this creature deals combat damage to a player, put that many incubation counters on it.
+SVar:TrigPutCounter:DB$ PutCounter | Defined$ TriggeredSourceLKICopy | CounterType$ INCUBATION | CounterNum$ X
+A:AB$ Token | Cost$ SubCounter<3/INCUBATION> | TokenScript$ u_2_2_drake_flying | SpellDescription$ Create a 2/2 blue Drake creature token with flying.
+SVar:X:TriggerCount$DamageAmount
+DeckHas:Ability$Counters|Token
+Oracle:Vigilance, prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhenever this creature deals combat damage to a player, put that many incubation counters on it.\nRemove three incubation counters from this creature: Create a 2/2 blue Drake creature token with flying.
+
+@@ d/duress.txt
+Name:Duress
+ManaCost:B
+Types:Sorcery
+A:SP$ Discard | ValidTgts$ Opponent | Mode$ RevealYouChoose | DiscardValid$ Card.nonCreature+nonLand | NumCards$ 1 | SpellDescription$ Target opponent reveals their hand. You choose a noncreature, nonland card from it. That player discards that card.
+Oracle:Target opponent reveals their hand. You choose a noncreature, nonland card from it. That player discards that card.
+
+@@ e/eddymurk_crab.txt
+Name:Eddymurk Crab
+ManaCost:5 U U
+Types:Creature Elemental Crab
+PT:5/5
+K:Flash
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ X | EffectZone$ All | Description$ CARDNAME costs {1} less to cast for each instant and sorcery card in your graveyard.
+K:ETBReplacement:Other:LandTapped
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPlayerTurn$ False | SpellDescription$ CARDNAME enters tapped if it's not your turn.
+T:Mode$ ChangesZone | ValidCard$ Card.Self | Origin$ Any | Destination$ Battlefield | Execute$ TrigTap | TriggerDescription$ When CARDNAME enters, tap up to two target creatures.
+SVar:TrigTap:DB$ Tap | TargetMin$ 0 | TargetMax$ 2 | TgtPrompt$ Select up to two target creatures | ValidTgts$ Creature
+SVar:X:Count$ValidGraveyard Instant.YouOwn,Sorcery.YouOwn
+DeckHints:Ability$Graveyard
+Oracle:Flash\nThis spell costs {1} less to cast for each instant and sorcery card in your graveyard.\nEddymurk Crab enters tapped if it's not your turn.\nWhen Eddymurk Crab enters, tap up to two target creatures.
+
+@@ e/eidolon_of_the_great_revel.txt
+Name:Eidolon of the Great Revel
+ManaCost:R R
+Types:Enchantment Creature Spirit
+PT:2/2
+T:Mode$ SpellCast | ValidCard$ Card.cmcLE3 | TriggerZones$ Battlefield | Execute$ TrigDamage | TriggerDescription$ Whenever a player casts a spell with mana value 3 or less, CARDNAME deals 2 damage to that player.
+SVar:TrigDamage:DB$ DealDamage | Defined$ TriggeredActivator | NumDmg$ 2
+AI:RemoveDeck:Random
+Oracle:Whenever a player casts a spell with mana value 3 or less, Eidolon of the Great Revel deals 2 damage to that player.
+
+@@ e/elite_vanguard.txt
+Name:Elite Vanguard
+ManaCost:W
+Types:Creature Human Soldier
+PT:2/1
+Oracle:
+
+@@ e/elusive_otter_groves_bounty.txt
+Name:Elusive Otter
+ManaCost:U
+Types:Creature Otter
+PT:1/1
+K:Prowess
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLTY | Description$ Creatures with power less than CARDNAME's power can't block it.
+SVar:Y:Count$CardPower
+DeckHas:Ability$Counters
+AlternateMode:Adventure
+Oracle:Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nCreatures with power less than Elusive Otter's power can't block it.
+
+ALTERNATE
+
+Name:Grove's Bounty
+ManaCost:X G
+Types:Sorcery Adventure
+A:SP$ PutCounter | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select any number of target creatures you control | CounterType$ P1P1 | CounterNum$ X | TargetMin$ 0 | TargetMax$ X | DividedAsYouChoose$ X | SpellDescription$ Distribute X +1/+1 counters among any number of target creatures you control. (Then exile this card. You may cast the creature later from exile.)
+SVar:X:Count$xPaid
+Oracle:Distribute X +1/+1 counters among any number of target creatures you control. (Then exile this card. You may cast the creature later from exile.)
+
+@@ e/elvish_mystic.txt
+Name:Elvish Mystic
+ManaCost:G
+Types:Creature Elf Druid
+PT:1/1
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add {G}.
+Oracle:{T}: Add {G}.
+
+@@ e/erode.txt
+Name:Erode
+ManaCost:W
+Types:Instant
+A:SP$ Destroy | ValidTgts$ Creature,Planeswalker | ValidTgtsDesc$ creature or planeswalker | SubAbility$ DBChangeZone | SpellDescription$ Destroy target creature or planeswalker. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.
+SVar:DBChangeZone:DB$ ChangeZone | Optional$ True | Origin$ Library | Destination$ Battlefield | Tapped$ True | ChangeType$ Land.Basic | ChangeTypeDesc$ basic land | DefinedPlayer$ TargetedController | ShuffleNonMandatory$ True | StackDescription$ None
+Oracle:Destroy target creature or planeswalker. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.
+
+@@ f/faerie_seer.txt
+Name:Faerie Seer
+ManaCost:U
+Types:Creature Faerie Wizard
+PT:1/1
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigScry | TriggerDescription$ When CARDNAME enters, scry 2.
+SVar:TrigScry:DB$ Scry | ScryNum$ 2
+Oracle:Flying\nWhen Faerie Seer enters, scry 2.
+
+@@ f/fire_magic.txt
+Name:Fire Magic
+ManaCost:R
+Types:Instant
+K:Tiered
+A:SP$ Charm | Choices$ DBFire,DBFira,DBFiraga
+SVar:DBFire:DB$ DamageAll | PrecostDesc$ Fire | ModeCost$ 0 | NumDmg$ 1 | ValidCards$ Creature | SpellDescription$ CARDNAME deals 1 damage to each creature.
+SVar:DBFira:DB$ DamageAll | PrecostDesc$ Fira | ModeCost$ 2 | NumDmg$ 2 | ValidCards$ Creature | SpellDescription$ CARDNAME deals 2 damage to each creature.
+SVar:DBFiraga:DB$ DamageAll | PrecostDesc$ Firaga | ModeCost$ 5 | NumDmg$ 3 | ValidCards$ Creature | SpellDescription$ CARDNAME deals 3 damage to each creature.
+Oracle:Tiered (Choose one additional cost.)\n• Fire — {0} — Fire Magic deals 1 damage to each creature.\n• Fira — {2} — Fire Magic deals 2 damage to each creature.\n• Firaga — {5} — Fire Magic deals 3 damage to each creature.
+
+@@ f/flashback.txt
+Name:Flashback
+ManaCost:R
+Types:Instant
+A:SP$ Pump | ValidTgts$ Instant.YouOwn,Sorcery.YouOwn | TgtZone$ Graveyard | ValidTgtsDesc$ instant or sorcery card in your graveyard | KW$ Flashback | PumpZone$ Graveyard | AILogic$ ReplaySpell | SpellDescription$ Target instant or sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost. (You may cast that card from your graveyard for its flashback cost. Then exile it.)
+Oracle:Target instant or sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost. (You may cast that card from your graveyard for its flashback cost. Then exile it.)
+
+@@ f/floodfarm_verge.txt
+Name:Floodfarm Verge
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ W | SpellDescription$ Add {W}.
+A:AB$ Mana | Cost$ T | Produced$ U | IsPresent$ Plains.YouCtrl,Island.YouCtrl | SpellDescription$ Add {U}. Activate only if you control a Plains or an Island.
+Oracle:{T}: Add {W}.\n{T}: Add {U}. Activate only if you control a Plains or an Island.
+
+@@ f/forest.txt
+Name:Forest
+ManaCost:no cost
+Types:Basic Land Forest
+Oracle:({T}: Add {G}.)
+
+@@ f/full_bore.txt
+Name:Full Bore
+ManaCost:R
+Types:Instant
+A:SP$ Pump | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | NumAtt$ +3 | NumDef$ +2 | SubAbility$ DBPump | SpellDescription$ Target creature you control gets +3/+2 until end of turn. If that creature was cast for its warp cost, it also gains trample and haste until end of turn.
+SVar:DBPump:DB$ Pump | Defined$ Targeted | KW$ Trample & Haste | ConditionDefined$ Targeted | ConditionPresent$ Card.CastSa Spell.Warp
+Oracle:Target creature you control gets +3/+2 until end of turn. If that creature was cast for its warp cost, it also gains trample and haste until end of turn.
+
+@@ f/fyndhorn_elves.txt
+Name:Fyndhorn Elves
+ManaCost:G
+Types:Creature Elf Druid
+PT:1/1
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add {G}.
+Oracle:{T}: Add {G}.
+
+@@ g/garruks_companion.txt
+Name:Garruk's Companion
+ManaCost:G G
+Types:Creature Beast
+PT:3/2
+K:Trample
+Oracle:Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)
+
+@@ g/get_out.txt
+Name:Get Out
+ManaCost:U U
+Types:Instant
+A:SP$ Charm | Choices$ DBCounter,DBChangeZone
+SVar:DBCounter:DB$ Counter | TargetType$ Spell | ValidTgts$ Creature,Enchantment | TgtPrompt$ Counter target creature or enchantment spell | SpellDescription$ Counter target creature or enchantment spell.
+SVar:DBChangeZone:DB$ ChangeZone | ValidTgts$ Creature.YouOwn,Enchantment.YouOwn | TgtPrompt$ Select target creature or enchantment you own | TargetMin$ 1 | TargetMax$ 2 | TgtZone$ Battlefield | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return one or two target creatures and/or enchantments you own to your hand.
+Oracle:Choose one —\n• Counter target creature or enchantment spell.\n• Return one or two target creatures and/or enchantments you own to your hand.
+
+@@ g/giant_growth.txt
+Name:Giant Growth
+ManaCost:G
+Types:Instant
+A:SP$ Pump | ValidTgts$ Creature | NumAtt$ +3 | NumDef$ +3 | SpellDescription$ Target creature gets +3/+3 until end of turn.
+Oracle:Target creature gets +3/+3 until end of turn.
+
+@@ g/gleaming_bastion.txt
+Name:Gleaming Bastion
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Mana | Cost$ T | Produced$ Combo W U | IsPresent$ Card.Self+ThisTurnEntered,Land.Basic+YouCtrl | SpellDescription$ Add {W} or {U}. Activate only if this land entered this turn or if your control a basic land.
+Oracle:{T}: Add {C}.\n{T}: Add {W} or {U}. Activate only if this land entered this turn or if your control a basic land.
+
+@@ g/gloomlake_verge.txt
+Name:Gloomlake Verge
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add {U}.
+A:AB$ Mana | Cost$ T | Produced$ B | IsPresent$ Island.YouCtrl,Swamp.YouCtrl | SpellDescription$ Add {B}. Activate only if you control an Island or a Swamp.
+Oracle:{T}: Add {U}.\n{T}: Add {B}. Activate only if you control an Island or a Swamp.
+
+@@ g/glorious_anthem.txt
+Name:Glorious Anthem
+ManaCost:1 W W
+Types:Enchantment
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | AddToughness$ 1 | Description$ Creatures you control get +1/+1.
+SVar:PlayMain1:TRUE
+Oracle:Creatures you control get +1/+1.
+
+@@ g/goblin_bushwhacker.txt
+Name:Goblin Bushwhacker
+ManaCost:R
+Types:Creature Goblin Warrior
+PT:1/1
+K:Kicker:R
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self+kicked | Execute$ TrigPumpAll | TriggerDescription$ When CARDNAME enters, if it was kicked, creatures you control get +1/+0 and gain haste until end of turn.
+SVar:TrigPumpAll:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +1 | KW$ Haste
+SVar:PlayMain1:TRUE
+Oracle:Kicker {R} (You may pay an additional {R} as you cast this spell.)\nWhen Goblin Bushwhacker enters, if it was kicked, creatures you control get +1/+0 and gain haste until end of turn.
+
+@@ g/goblin_guide.txt
+Name:Goblin Guide
+ManaCost:R
+Types:Creature Goblin Scout
+PT:2/2
+K:Haste
+T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigDig | TriggerDescription$ Whenever CARDNAME attacks, defending player reveals the top card of their library. If it's a land card, that player puts it into their hand.
+SVar:TrigDig:DB$ Dig | Defined$ TriggeredDefendingPlayer | DigNum$ 1 | Reveal$ True | ChangeNum$ All | ChangeValid$ Land | LibraryPosition2$ 0
+Oracle:Haste\nWhenever Goblin Guide attacks, defending player reveals the top card of their library. If it's a land card, that player puts it into their hand.
+
+@@ g/godless_shrine.txt
+Name:Godless Shrine
+ManaCost:no cost
+Types:Land Plains Swamp
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may pay 2 life. If you don't, it enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<2> | UnlessPayer$ You | StackDescription$ enters tapped.
+Oracle:({T}: Add {W} or {B}.)\nAs Godless Shrine enters, you may pay 2 life. If you don't, it enters tapped.
+
+@@ g/gravecrawler.txt
+Name:Gravecrawler
+ManaCost:B
+Types:Creature Zombie
+PT:2/1
+S:Mode$ CantBlock | ValidCard$ Card.Self | Description$ CARDNAME can't block.
+S:Mode$ Continuous | Affected$ Card.Self | AffectedZone$ Graveyard | EffectZone$ Graveyard | MayPlay$ True | IsPresent$ Zombie.YouCtrl | Description$ You may cast CARDNAME from your graveyard as long as you control a Zombie.
+SVar:SacMe:3
+SVar:DiscardMe:3
+DeckHints:Type$Zombie
+Oracle:Gravecrawler can't block.\nYou may cast Gravecrawler from your graveyard as long as you control a Zombie.
+
+@@ g/great_hall_of_the_biblioplex.txt
+Name:Great Hall of the Biblioplex
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Mana | Cost$ T PayLife<1> | Produced$ Any | RestrictValid$ Spell.Instant,Spell.Sorcery | SpellDescription$ Add one mana of any color. Spend this mana only to cast an instant or sorcery spell.
+A:AB$ Animate | Cost$ 5 | ConditionPresent$ Card.Self+nonCreature | Defined$ Self | Power$ 2 | Toughness$ 4 | Types$ Creature,Wizard | Triggers$ CastTrigger | Duration$ Permanent | SpellDescription$ If this land isn't a creature, it becomes a 2/4 Wizard creature with "Whenever you cast an instant or sorcery spell, this creature gets +1/+0 until end of turn." It's still a land.
+SVar:CastTrigger:Mode$ SpellCast | ValidCard$ Instant,Sorcery | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever you cast an instant or sorcery spell, this creature gets +1/+0 until end of turn.
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ +1
+DeckHas:Ability$Mana.Colorless
+DeckHints:Type$Instant|Sorcery
+Oracle:{T}: Add {C}.\n{T}, Pay 1 life: Add one mana of any color. Spend this mana only to cast an instant or sorcery spell.\n{5}: If this land isn't a creature, it becomes a 2/4 Wizard creature with "Whenever you cast an instant or sorcery spell, this creature gets +1/+0 until end of turn." It's still a land.
+
+@@ g/guiding_hydra.txt
+Name:Guiding Hydra
+ManaCost:X W
+Types:Creature Hydra Horror
+PT:1/0
+K:etbCounter:P1P1:X
+SVar:X:Count$xPaid
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ TrigPump | TriggerDescription$ At the beginning of combat on your turn, you may remove a +1/+1 counter from this creature. If you do, put a +1/+1 counter on each other creature you control.
+SVar:TrigPump:AB$ PutCounterAll | Cost$ SubCounter<1/P1P1> | ValidCards$ Creature.Other+YouCtrl | CounterType$ P1P1 | CounterNum$ 1
+DeckHas:Ability$Counters
+DeckHints:Ability$Counters
+Oracle:This creature enters with X +1/+1 counters on it.\nAt the beginning of combat on your turn, you may remove a +1/+1 counter from this creature. If you do, put a +1/+1 counter on each other creature you control.
+@@ h/hallowed_fountain.txt
+Name:Hallowed Fountain
+ManaCost:no cost
+Types:Land Plains Island
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may pay 2 life. If you don't, it enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<2> | UnlessPayer$ You | StackDescription$ enters tapped.
+Oracle:({T}: Add {W} or {U}.)\nAs Hallowed Fountain enters, you may pay 2 life. If you don't, it enters tapped.
+
+@@ h/hearth_elemental_stoke_genius.txt
+Name:Hearth Elemental
+ManaCost:5 R
+Types:Creature Elemental
+PT:4/5
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ X | EffectZone$ All | Description$ This spell costs {X} less to cast, where X is the number of cards in your graveyard that are instant cards, sorcery cards, and/or have an Adventure.
+SVar:X:Count$ValidGraveyard Instant.YouOwn,Sorcery.YouOwn,Card.AdventureCard+YouOwn
+DeckHints:Ability$Graveyard|Mill & Type$Adventure
+DeckHas:Ability$Discard
+AlternateMode:Adventure
+Oracle:This spell costs {X} less to cast, where X is the number of cards in your graveyard that are instant cards, sorcery cards, and/or have an Adventure.
+
+ALTERNATE
+
+Name:Stoke Genius
+ManaCost:1 R
+Types:Sorcery Adventure
+A:SP$ Discard | Mode$ Hand | Defined$ You | SubAbility$ DBDraw | SpellDescription$ Discard your hand, then draw two cards. (Then exile this card. You may cast the creature later from exile.)
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 2
+Oracle:Discard your hand, then draw two cards. (Then exile this card. You may cast the creature later from exile.)
+
+@@ h/hypnotic_specter.txt
+Name:Hypnotic Specter
+ManaCost:1 B B
+Types:Creature Specter
+PT:2/2
+K:Flying
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Opponent | Execute$ TrigDiscard | TriggerZones$ Battlefield | TriggerDescription$ Whenever CARDNAME deals damage to an opponent, that player discards a card at random.
+SVar:TrigDiscard:DB$ Discard | Defined$ TriggeredTarget | NumCards$ 1 | Mode$ Random
+DeckHas:Ability$Discard
+Oracle:Flying\nWhenever Hypnotic Specter deals damage to an opponent, that player discards a card at random.
+
+@@ i/impractical_joke.txt
+Name:Impractical Joke
+ManaCost:R
+Types:Sorcery
+A:SP$ Effect | StaticAbilities$ STCantPrevent | AILogic$ Burn | SubAbility$ DBDamage | SpellDescription$ Damage can't be prevented this turn. CARDNAME deals 3 damage to up to one target creature or planeswalker.
+SVar:STCantPrevent:Mode$ CantPreventDamage | Description$ Damage can't be prevented.
+SVar:DBDamage:DB$ DealDamage | ValidTgts$ Creature,Planeswalker | ValidTgtsDesc$ creature or planeswalker | NumDmg$ 3 | TargetMin$ 0 | TargetMax$ 1
+Oracle:Damage can't be prevented this turn. Impractical Joke deals 3 damage to up to one target creature or planeswalker.
+
+@@ i/inevitable_defeat.txt
+Name:Inevitable Defeat
+ManaCost:1 R W B
+Types:Instant
+R:Event$ Counter | ValidCard$ Card.Self | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+A:SP$ ChangeZone | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBLoseLife | SpellDescription$ Exile target nonland permanent. Its controller loses 3 life and you gain 3 life.
+SVar:DBLoseLife:DB$ LoseLife | Defined$ TargetedController | LifeAmount$ 3 | SubAbility$ DBGainLife
+SVar:DBGainLife:DB$ GainLife | Defined$ You | LifeAmount$ 3
+Oracle:This spell can't be countered.\nExile target nonland permanent. Its controller loses 3 life and you gain 3 life.
+
+@@ i/island.txt
+Name:Island
+ManaCost:no cost
+Types:Basic Land Island
+Oracle:({T}: Add {U}.)
+
+@@ j/jeskai_revelation.txt
+Name:Jeskai Revelation
+ManaCost:4 U R W
+Types:Instant
+A:SP$ ChangeZone | ValidTgts$ Permanent,Card.inZoneStack | TgtZone$ Stack,Battlefield | TgtPrompt$ Select target spell or permanent | Origin$ Battlefield,Stack | Destination$ Hand | SubAbility$ DBDealDmg | SpellDescription$ Return target spell or permanent to its owner's hand.
+SVar:DBDealDmg:DB$ DealDamage | ValidTgts$ Any | NumDmg$ 4 | SubAbility$ DBToken | SpellDescription$ CARDNAME deals 4 damage to any target.
+SVar:DBToken:DB$ Token | TokenAmount$ 2 | TokenScript$ w_1_1_monk_prowess | TokenOwner$ You | SubAbility$ DBDraw | SpellDescription$ Create two 1/1 white Monk creature tokens with prowess.
+SVar:DBDraw:DB$ Draw | NumCards$ 2 | SubAbility$ DBGainLife | SpellDescription$ Draw two cards.
+SVar:DBGainLife:DB$ GainLife | LifeAmount$ 4 | SpellDescription$ You gain 4 life.
+Oracle:Return target spell or permanent to its owner's hand. Jeskai Revelation deals 4 damage to any target. Create two 1/1 white Monk creature tokens with prowess. Draw two cards. You gain 4 life.
+
+@@ k/kalonian_tusker.txt
+Name:Kalonian Tusker
+ManaCost:G G
+Types:Creature Beast
+PT:3/3
+Oracle:
+
+@@ l/lava_spike.txt
+Name:Lava Spike
+ManaCost:R
+Types:Sorcery Arcane
+A:SP$ DealDamage | ValidTgts$ Player,Planeswalker | TgtPrompt$ Select target player or planeswalker | NumDmg$ 3 | SpellDescription$ CARDNAME deals 3 damage to target player or planeswalker.
+Oracle:Lava Spike deals 3 damage to target player or planeswalker.
+
+@@ l/leatherback_baloth.txt
+Name:Leatherback Baloth
+ManaCost:G G G
+Types:Creature Beast
+PT:4/5
+Oracle:
+
+@@ l/lightning_bolt.txt
+Name:Lightning Bolt
+ManaCost:R
+Types:Instant
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ 3 | SpellDescription$ CARDNAME deals 3 damage to any target.
+Oracle:Lightning Bolt deals 3 damage to any target.
+
+@@ l/llanowar_elves.txt
+Name:Llanowar Elves
+ManaCost:G
+Types:Creature Elf Druid
+PT:1/1
+A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add {G}.
+Oracle:{T}: Add {G}.
+
+@@ m/mahamoti_djinn.txt
+Name:Mahamoti Djinn
+ManaCost:4 U U
+Types:Creature Djinn
+PT:5/6
+K:Flying
+Oracle:Flying (This creature can't be blocked except by creatures with flying or reach.)
+
+@@ m/man_o_war.txt
+Name:Man-o'-War
+ManaCost:2 U
+Types:Creature Jellyfish
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigChangeZone | TriggerDescription$ When CARDNAME enters, return target creature to its owner's hand.
+SVar:TrigChangeZone:DB$ ChangeZone | ValidTgts$ Creature | Origin$ Battlefield | Destination$ Hand
+SVar:PlayMain1:TRUE
+Oracle:When Man-o'-War enters, return target creature to its owner's hand.
+
+@@ m/mana_leak.txt
+Name:Mana Leak
+ManaCost:1 U
+Types:Instant
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target spell | ValidTgts$ Card | UnlessCost$ 3 | SpellDescription$ Counter target spell unless its controller pays {3}.
+Oracle:Counter target spell unless its controller pays {3}.
+
+@@ m/mistrise_village.txt
+Name:Mistrise Village
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ This land enters tapped unless you control a Mountain or a Forest.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Mountain.YouCtrl,Forest.YouCtrl | ConditionCompare$ EQ0
+A:AB$ Mana | Cost$ T | Produced$ U | SpellDescription$ Add {U}.
+A:AB$ DelayedTrigger | Cost$ U T | Mode$ SpellCast | ValidCard$ Card | ValidActivatingPlayer$ You | Execute$ DBEffect | ThisTurn$ True | Static$ True | SpellDescription$ The next spell you cast this turn can't be countered.
+SVar:DBEffect:DB$ Effect | ReplacementEffects$ AntiMagic | RememberObjects$ TriggeredCard | ForgetOnMoved$ Stack
+SVar:AntiMagic:Event$ Counter | ValidCard$ Card.IsRemembered | ValidSA$ Spell | Layer$ CantHappen | Description$ This spell can't be countered.
+Oracle:This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {U}.\n{U}, {T}: The next spell you cast this turn can't be countered.
+
+@@ m/mogg_fanatic.txt
+Name:Mogg Fanatic
+ManaCost:R
+Types:Creature Goblin
+PT:1/1
+A:AB$ DealDamage | Cost$ Sac<1/CARDNAME> | ValidTgts$ Any | NumDmg$ 1 | SpellDescription$ It deals 1 damage to any target.
+Oracle:Sacrifice Mogg Fanatic: It deals 1 damage to any target.
+
+@@ m/momo_friendly_flier.txt
+Name:Momo, Friendly Flier
+ManaCost:W
+Types:Legendary Creature Lemur Bat Ally
+PT:1/1
+K:Flying
+S:Mode$ ReduceCost | ValidCard$ Creature.nonLemur+withFlying+YouCtrl | Type$ Spell | Activator$ You | Amount$ 1 | Condition$ PlayerTurn | CheckSVar$ X | SVarCompare$ EQ0 | Description$ The first non-Lemur creature spell with flying you cast during each of your turns costs {1} less to cast.
+T:Mode$ ChangesZone | ValidCard$ Creature.Other+YouCtrl+withFlying | Origin$ Any | Destination$ Battlefield | Execute$ TrigPump | TriggerZones$ Battlefield | TriggerDescription$ Whenever another creature you control with flying enters, NICKNAME gets +1/+1 until end of turn.
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ +1 | NumDef$ +1
+SVar:X:Count$ThisTurnCast_Creature.nonLemur+withFlying+YouCtrl
+Oracle:Flying\nThe first non-Lemur creature spell with flying you cast during each of your turns costs {1} less to cast.\nWhenever another creature you control with flying enters, Momo gets +1/+1 until end of turn.
+
+@@ m/monastery_swiftspear.txt
+Name:Monastery Swiftspear
+ManaCost:R
+Types:Creature Human Monk
+PT:1/2
+K:Haste
+K:Prowess
+Oracle:Haste\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)
+
+@@ m/mountain.txt
+Name:Mountain
+ManaCost:no cost
+Types:Basic Land Mountain
+Oracle:({T}: Add {R}.)
+
+@@ m/multiversal_passage.txt
+Name:Multiversal Passage
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBChooseBasic | ReplacementResult$ Updated | Description$ As this land enters, choose a basic land type. Then you may pay 2 life. If you don't, it enters tapped.
+SVar:DBChooseBasic:DB$ ChooseType | ETB$ True | Type$ Basic Land | SubAbility$ DBTap
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<2> | UnlessPayer$ You
+S:Mode$ Continuous | AffectedDefined$ Self | AddType$ ChosenType | RemoveLandTypes$ True | Description$ This land is the chosen type.
+Oracle:As this land enters, choose a basic land type. Then you may pay 2 life. If you don't, it enters tapped.\nThis land is the chosen type.
+
+@@ m/murder.txt
+Name:Murder
+ManaCost:1 B B
+Types:Instant
+A:SP$ Destroy | ValidTgts$ Creature | SpellDescription$ Destroy target creature.
+Oracle:Destroy target creature.
+
+@@ n/no_more_lies.txt
+Name:No More Lies
+ManaCost:W U
+Types:Instant
+A:SP$ Counter | TargetType$ Spell | UnlessCost$ 3 | TgtPrompt$ Select target spell | ValidTgts$ Card | Destination$ Exile | SpellDescription$ Counter target spell unless its controller pays {3}. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.
+Oracle:Counter target spell unless its controller pays {3}. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.
+
+@@ n/nurturing_pixie.txt
+Name:Nurturing Pixie
+ManaCost:W
+Types:Creature Faerie Rogue
+PT:1/1
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigReturn | TriggerDescription$ When CARDNAME enters, return up to one target non-Faerie, nonland permanent you control to its owner's hand. If a permanent was returned this way, put a +1/+1 counter on CARDNAME.
+SVar:TrigReturn:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | ValidTgts$ Permanent.nonFaerie+nonLand+YouCtrl | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target non-Faerie, nonland permanent you control | RememberLKI$ True | SubAbility$ DBPutCounter
+SVar:DBPutCounter:DB$ PutCounter | CounterType$ P1P1 | CounterNum$ 1 | ConditionDefined$ RememberedLKI | ConditionPresent$ Card.Permanent | SubAbility$ DBCleanup
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+DeckHas:Ability$Counters
+Oracle:Flying\nWhen Nurturing Pixie enters, return up to one target non-Faerie, nonland permanent you control to its owner's hand. If a permanent was returned this way, put a +1/+1 counter on Nurturing Pixie.
+
+@@ o/opt.txt
+Name:Opt
+ManaCost:U
+Types:Instant
+A:SP$ Scry | ScryNum$ 1 | SubAbility$ DBDraw | SpellDescription$ Scry 1.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 1 | SpellDescription$ Draw a card.
+Oracle:Scry 1.\nDraw a card.
+
+@@ p/plains.txt
+Name:Plains
+ManaCost:no cost
+Types:Basic Land Plains
+Oracle:({T}: Add {W}.)
+
+@@ p/pompous_battlemage_improvised_act.txt
+Name:Pompous Battlemage
+ManaCost:R
+Types:Creature Goblin Sorcerer
+PT:1/1
+K:Prowess
+K:ETBReplacement:Other:DBPrepare
+SVar:DBPrepare:DB$ AlterAttribute | Attributes$ Prepared | SpellDescription$ This creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)
+AlternateMode:Prepare
+Oracle:Prowess\nThis creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)
+
+ALTERNATE
+
+Name:Improvised Act
+ManaCost:R
+Types:Sorcery
+A:SP$ Draw | UnlessCost$ Discard<1/Card> | UnlessSwitched$ True | UnlessPayer$ You | SpellDescription$ You may discard a card. If you do, draw a card.
+Oracle:You may discard a card. If you do, draw a card.
+
+@@ p/practiced_offense.txt
+Name:Practiced Offense
+ManaCost:2 W
+Types:Sorcery
+A:SP$ PutCounterAll | ValidTgts$ Player | ValidCards$ Creature | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ DBPump | SpellDescription$ Put a +1/+1 counter on each creature target player controls. Target creature gains your choice of double strike or lifelink until end of turn.
+SVar:DBPump:DB$ Pump | ValidTgts$ Creature | KWChoice$ Double Strike,Lifelink
+K:Flashback:1 W
+Oracle:Put a +1/+1 counter on each creature target player controls. Target creature gains your choice of double strike or lifelink until end of turn.\nFlashback {1}{W} (You may cast this card from your graveyard for its flashback cost. Then exile it.)
+
+@@ p/precinct_captain.txt
+Name:Precinct Captain
+ManaCost:W W
+Types:Creature Human Soldier
+PT:2/2
+K:First Strike
+T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | Execute$ TrigToken | TriggerDescription$ Whenever CARDNAME deals combat damage to a player, create a 1/1 white Soldier creature token.
+SVar:TrigToken:DB$ Token | TokenScript$ w_1_1_soldier | TokenOwner$ You
+DeckHas:Ability$Token
+Oracle:First strike\nWhenever Precinct Captain deals combat damage to a player, create a 1/1 white Soldier creature token.
+
+@@ p/prismari_charm.txt
+Name:Prismari Charm
+ManaCost:U R
+Types:Instant
+A:SP$ Charm | Choices$ DBSurveil,DBDealDamage,DBChangeZone
+SVar:DBSurveil:DB$ Surveil | Amount$ 2 | SubAbility$ DBDraw | SpellDescription$ Surveil 2, then draw a card.
+SVar:DBDraw:DB$ Draw
+SVar:DBDealDamage:DB$ DealDamage | ValidTgts$ Any | TargetMin$ 1 | TargetMax$ 2 | NumDmg$ 1 | SpellDescription$ CARDNAME deals 1 damage to each of one or two targets.
+SVar:DBChangeZone:DB$ ChangeZone | ValidTgts$ Permanent.nonLand | ValidTgtsDesc$ nonland permanent | TgtZone$ Battlefield | Origin$ Battlefield | Destination$ Hand | SpellDescription$ Return target nonland permanent to its owner's hand.
+Oracle:Choose one —\n• Surveil 2, then draw a card.\n• Prismari Charm deals 1 damage to each of one or two targets.\n• Return target nonland permanent to its owner's hand.
+
+@@ q/quantum_riddler.txt
+Name:Quantum Riddler
+ManaCost:3 U U
+Types:Creature Sphinx
+PT:4/6
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When this creature enters, draw a card.
+SVar:TrigDraw:DB$ Draw
+R:Event$ DrawCards | ActiveZones$ Battlefield | ValidPlayer$ You | CheckSVar$ X | SVarCompare$ LE1 | ReplaceWith$ DrawPlusOne | Description$ As long as you have one or fewer cards in hand, if you would draw one or more cards, you draw that many cards plus one instead.
+SVar:DrawPlusOne:DB$ Draw | NumCards$ ReplaceCount$Number/Plus.1
+SVar:X:Count$ValidHand Card.YouOwn
+K:Warp:1 U
+Oracle:Flying\nWhen this creature enters, draw a card.\nAs long as you have one or fewer cards in hand, if you would draw one or more cards, you draw that many cards plus one instead.\nWarp {1}{U}
+
+@@ r/rancor.txt
+Name:Rancor
+ManaCost:G
+Types:Enchantment Aura
+K:Enchant:Creature
+SVar:AttachAILogic:Pump
+S:Mode$ Continuous | AffectedDefined$ Enchanted | Affected$ Creature | AddPower$ 2 | AddKeyword$ Trample | Description$ Enchanted creature gets +2/+0 and has trample.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigChangeZone | TriggerDescription$ When CARDNAME is put into a graveyard from the battlefield, return CARDNAME to its owner's hand.
+SVar:TrigChangeZone:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | Defined$ TriggeredNewCardLKICopy
+SVar:SacMe:2
+Oracle:Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen Rancor is put into a graveyard from the battlefield, return Rancor to its owner's hand.
+
+@@ r/ravenous_chupacabra.txt
+Name:Ravenous Chupacabra
+ManaCost:2 B B
+Types:Creature Beast Horror
+PT:2/2
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDestroy | TriggerDescription$ When CARDNAME enters, destroy target creature an opponent controls.
+SVar:TrigDestroy:DB$ Destroy | ValidTgts$ Creature.OppCtrl | TgtPrompt$ Select target creature an opponent controls.
+SVar:PlayMain1:TRUE
+Oracle:When Ravenous Chupacabra enters, destroy target creature an opponent controls.
+
+@@ r/riverpyre_verge.txt
+Name:Riverpyre Verge
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add {R}.
+A:AB$ Mana | Cost$ T | Produced$ U | IsPresent$ Island.YouCtrl,Mountain.YouCtrl | SpellDescription$ Add {U}. Activate only if you control an Island or a Mountain.
+Oracle:{T}: Add {R}.\n{T}: Add {U}. Activate only if you control an Island or a Mountain.
+
+@@ s/sacred_foundry.txt
+Name:Sacred Foundry
+ManaCost:no cost
+Types:Land Mountain Plains
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may pay 2 life. If you don't, it enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<2> | UnlessPayer$ You | StackDescription$ enters tapped.
+Oracle:({T}: Add {R} or {W}.)\nAs Sacred Foundry enters, you may pay 2 life. If you don't, it enters tapped.
+
+@@ s/sage_of_the_skies.txt
+Name:Sage of the Skies
+ManaCost:2 W
+Types:Creature Human Monk
+PT:2/3
+K:Flying
+K:Lifelink
+T:Mode$ SpellCast | CheckSVar$ X | ValidCard$ Card.Self | Execute$ TrigCopy | TriggerDescription$ When you cast this spell, if you've cast another spell this turn, copy this spell. (The copy becomes a token.)
+SVar:TrigCopy:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility
+SVar:X:Count$ThisTurnCast_Card.YouCtrl+!CastSaSource
+Oracle:When you cast this spell, if you've cast another spell this turn, copy this spell. (The copy becomes a token.)\nFlying, lifelink
+
+@@ s/savannah_lions.txt
+Name:Savannah Lions
+ManaCost:W
+Types:Creature Cat
+PT:2/1
+Oracle:
+
+@@ s/seam_rip.txt
+Name:Seam Rip
+ManaCost:W
+Types:Enchantment
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigExile | TriggerDescription$ When this enchantment enters, exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield.
+SVar:TrigExile:DB$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Permanent.nonLand+OppCtrl+cmcLE2 | TgtPrompt$ Select target nonland permanent an opponent controls with mana value 2 or less | Duration$ UntilHostLeavesPlay
+SVar:PlayMain1:TRUE
+SVar:OblivionRing:TRUE
+Oracle:When this enchantment enters, exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield.
+
+@@ s/sear.txt
+Name:Sear
+ManaCost:1 R
+Types:Instant
+A:SP$ DealDamage | ValidTgts$ Creature,Planeswalker | TgtPrompt$ Select target creature or planeswalker. | NumDmg$ 4 | SpellDescription$ CARDNAME deals 4 damage to target creature or planeswalker.
+Oracle:Sear deals 4 damage to target creature or planeswalker.
+
+@@ s/secret_identity.txt
+Name:Secret Identity
+ManaCost:U
+Types:Instant
+A:SP$ Charm | Choices$ DBConceal,DBReveal
+SVar:DBConceal:DB$ Animate | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | Types$ Citizen | RemoveCreatureTypes$ True | Power$ 1 | Toughness$ 1 | Keywords$ Hexproof | SpellDescription$ Conceal — Until end of turn, target creature you control becomes a Citizen with base power and toughness 1/1 and gains hexproof.
+SVar:DBReveal:DB$ Animate | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | Types$ Hero | RemoveCreatureTypes$ True | Power$ 3 | Toughness$ 4 | Keywords$ Flying & Vigilance | SpellDescription$ Reveal — Until end of turn, target creature you control becomes a Hero with base power and toughness 3/4 and gains flying and vigilance.
+Oracle:Choose one —\n• Conceal — Until end of turn, target creature you control becomes a Citizen with base power and toughness 1/1 and gains hexproof.\n• Reveal — Until end of turn, target creature you control becomes a Hero with base power and toughness 3/4 and gains flying and vigilance.
+
+@@ s/serra_angel.txt
+Name:Serra Angel
+ManaCost:3 W W
+Types:Creature Angel
+PT:4/4
+K:Flying
+K:Vigilance
+Oracle:Flying, vigilance
+
+@@ s/shattered_sanctum.txt
+Name:Shattered Sanctum
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ Combo W B | SpellDescription$ Add {W} or {B}.
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ CARDNAME enters tapped unless you control two or more other lands.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.YouCtrl | ConditionCompare$ LT2
+Oracle:Shattered Sanctum enters tapped unless you control two or more other lands.\n{T}: Add {W} or {B}.
+
+@@ s/shipwreck_marsh.txt
+Name:Shipwreck Marsh
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ CARDNAME enters tapped unless you control two or more other lands.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.YouCtrl | ConditionCompare$ LT2
+A:AB$ Mana | Cost$ T | Produced$ Combo U B | SpellDescription$ Add {U} or {B}.
+Oracle:Shipwreck Marsh enters tapped unless you control two or more other lands.\n{T}: Add {U} or {B}.
+
+@@ s/shock.txt
+Name:Shock
+ManaCost:R
+Types:Instant
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ 2 | SpellDescription$ CARDNAME deals 2 damage to any target.
+Oracle:Shock deals 2 damage to any target.
+
+@@ s/sign_in_blood.txt
+Name:Sign in Blood
+ManaCost:B B
+Types:Sorcery
+A:SP$ Draw | NumCards$ 2 | ValidTgts$ Player | SubAbility$ DBLoseLife | SpellDescription$ Target player draws two cards and loses 2 life.
+SVar:DBLoseLife:DB$ LoseLife | LifeAmount$ 2 | Defined$ Targeted
+Oracle:Target player draws two cards and loses 2 life.
+
+@@ s/sleight_of_hand.txt
+Name:Sleight of Hand
+ManaCost:U
+Types:Sorcery
+A:SP$ Dig | DigNum$ 2 | NoReveal$ True | SpellDescription$ Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library.
+Oracle:Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library.
+
+@@ s/slickshot_show_off.txt
+Name:Slickshot Show-Off
+ManaCost:1 R
+Types:Creature Bird Wizard
+PT:1/2
+K:Flying
+K:Haste
+T:Mode$ SpellCast | ValidCard$ Card.nonCreature | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigPump | TriggerDescription$ Whenever you cast a noncreature spell, CARDNAME gets +2/+0 until end of turn.
+SVar:TrigPump:DB$ Pump | Defined$ Self | NumAtt$ +2
+K:Plot:1 R
+Oracle:Flying, haste\nWhenever you cast a noncreature spell, Slickshot Show-Off gets +2/+0 until end of turn.\nPlot {1}{R} (You may pay {1}{R} and exile this card from your hand. Cast it as a sorcery on a later turn without paying its mana cost. Plot only as a sorcery.)
+
+@@ s/spectral_sailor.txt
+Name:Spectral Sailor
+ManaCost:U
+Types:Creature Spirit Pirate
+PT:1/1
+K:Flash
+K:Flying
+A:AB$ Draw | Cost$ 3 U | NumCards$ 1 | Defined$ You | AILogic$ AtOppEOT | SpellDescription$ Draw a card.
+Oracle:Flash (You may cast this spell any time you could cast an instant.)\nFlying\n{3}{U}: Draw a card.
+
+@@ s/spell_pierce.txt
+Name:Spell Pierce
+ManaCost:U
+Types:Instant
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target noncreature spell | ValidTgts$ Card.nonCreature | UnlessCost$ 2 | SpellDescription$ Counter target noncreature spell unless its controller pays {2}.
+Oracle:Counter target noncreature spell unless its controller pays {2}.
+
+@@ s/spell_snare.txt
+Name:Spell Snare
+ManaCost:U
+Types:Instant
+A:SP$ Counter | TargetType$ Spell | TgtPrompt$ Select target spell with mana value 2 | ValidTgts$ Card.cmcEQ2 | SpellDescription$ Counter target spell with mana value 2.
+Oracle:Counter target spell with mana value 2.
+
+@@ s/spirebluff_canal.txt
+Name:Spirebluff Canal
+ManaCost:no cost
+Types:Land
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ CARDNAME enters tapped unless you control two or fewer other lands.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.YouCtrl | ConditionCompare$ GT2
+A:AB$ Mana | Cost$ T | Produced$ Combo U R | SpellDescription$ Add {U} or {R}.
+Oracle:Spirebluff Canal enters tapped unless you control two or fewer other lands.\n{T}: Add {U} or {R}.
+
+@@ s/springleaf_drum.txt
+Name:Springleaf Drum
+ManaCost:1
+Types:Artifact
+A:AB$ Mana | Cost$ T tapXType<1/Creature> | Produced$ Any | SpellDescription$ Add one mana of any color.
+AI:RemoveDeck:All
+Oracle:{T}, Tap an untapped creature you control: Add one mana of any color.
+
+@@ s/starfield_shepherd.txt
+Name:Starfield Shepherd
+ManaCost:3 W W
+Types:Creature Angel
+PT:3/2
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigChange | TriggerDescription$ When this creature enters, search your library for a basic Plains card or a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle.
+SVar:TrigChange:DB$ ChangeZone | Origin$ Library | Destination$ Hand | ChangeType$ Plains.Basic,Creature.cmcLE1 | ChangeNum$ 1
+K:Warp:1 W
+Oracle:Flying\nWhen this creature enters, search your library for a basic Plains card or a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle.\nWarp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+
+@@ s/starting_town.txt
+Name:Starting Town
+ManaCost:no cost
+Types:Land Town
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ This land enters tapped unless it's your first, second, or third turn of the game.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionCheckSVar$ X | ConditionSVarCompare$ GT3
+A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+A:AB$ Mana | Cost$ T PayLife<1> | Produced$ Any | Amount$ 1 | SpellDescription$ Add one mana of any color.
+SVar:X:Count$Compare Y GE1.Z.4
+SVar:Y:PlayerCountPropertyYou$HasPropertyActive
+SVar:Z:Count$YourTurns
+Oracle:This land enters tapped unless it's your first, second, or third turn of the game.\n{T}: Add {C}.\n{T}, Pay 1 life: Add one mana of any color.
+
+@@ s/steam_vents.txt
+Name:Steam Vents
+ManaCost:no cost
+Types:Land Island Mountain
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ DBTap | ReplacementResult$ Updated | Description$ As CARDNAME enters, you may pay 2 life. If you don't, it enters tapped.
+SVar:DBTap:DB$ Tap | ETB$ True | Defined$ Self | UnlessCost$ PayLife<2> | UnlessPayer$ You | StackDescription$ enters tapped.
+Oracle:({T}: Add {U} or {R}.)\nAs Steam Vents enters, you may pay 2 life. If you don't, it enters tapped.
+
+@@ s/steamcore_scholar.txt
+Name:Steamcore Scholar
+ManaCost:2 U
+Types:Creature Weird Detective
+PT:2/2
+K:Flying
+K:Vigilance
+T:Mode$ ChangesZone | ValidCard$ Card.Self | Origin$ Any | Destination$ Battlefield | Execute$ TrigDraw | TriggerDescription$ When CARDNAME enters, draw two cards. Then discard two cards unless you discard an instant or sorcery card or a creature card with flying.
+SVar:TrigDraw:DB$ Draw | NumCards$ 2 | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | NumCards$ 2 | Mode$ TgtChoose | UnlessType$ Creature.withFlying,Instant,Sorcery
+DeckHas:Ability$Discard
+DeckHints:Type$Instant|Sorcery
+Oracle:Flying, vigilance\nWhen Steamcore Scholar enters, draw two cards. Then discard two cards unless you discard an instant or sorcery card or a creature card with flying.
+
+@@ s/steel_leaf_champion.txt
+Name:Steel Leaf Champion
+ManaCost:G G G
+Types:Creature Elf Knight
+PT:5/4
+S:Mode$ CantBlockBy | ValidAttacker$ Creature.Self | ValidBlocker$ Creature.powerLE2 | Description$ CARDNAME can't be blocked by creatures with power 2 or less.
+Oracle:Steel Leaf Champion can't be blocked by creatures with power 2 or less.
+
+@@ s/stock_up.txt
+Name:Stock Up
+ManaCost:2 U
+Types:Sorcery
+A:SP$ Dig | DigNum$ 5 | ChangeNum$ 2 | SpellDescription$ Look at the top five cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order.
+Oracle:Look at the top five cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order.
+
+@@ s/stormcarved_coast.txt
+Name:Stormcarved Coast
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ Combo U R | SpellDescription$ Add {U} or {R}.
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ CARDNAME enters tapped unless you control two or more other lands.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.YouCtrl | ConditionCompare$ LT2
+Oracle:Stormcarved Coast enters tapped unless you control two or more other lands.\n{T}: Add {U} or {R}.
+
+@@ s/sunbillow_verge.txt
+Name:Sunbillow Verge
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ W | SpellDescription$ Add {W}.
+A:AB$ Mana | Cost$ T | Produced$ R | IsPresent$ Mountain.YouCtrl,Plains.YouCtrl | SpellDescription$ Add {R}. Activate only if you control a Mountain or a Plains.
+Oracle:{T}: Add {W}.\n{T}: Add {R}. Activate only if you control a Mountain or a Plains.
+
+@@ s/sunderflock.txt
+Name:Sunderflock
+ManaCost:7 U U
+Types:Creature Elemental
+PT:5/5
+S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ X | EffectZone$ All | Description$ This spell costs {X} less to cast, where X is the greatest mana value among Elementals you control.
+K:Flying
+T:Mode$ ChangesZone | ValidCard$ Card.Self+wasCastByYou | Destination$ Battlefield | Execute$ TrigChangeZoneAll | TriggerDescription$ When this creature enters, if you cast it, return all non-Elemental creatures to their owners' hands.
+SVar:TrigChangeZoneAll:DB$ ChangeZoneAll | ChangeType$ Creature.nonElemental | Origin$ Battlefield | Destination$ Hand
+SVar:X:Count$Valid Elemental.YouCtrl$GreatestCardManaCost
+DeckHints:Type$Elemental
+Oracle:This spell costs {X} less to cast, where X is the greatest mana value among Elementals you control.\nFlying\nWhen this creature enters, if you cast it, return all non-Elemental creatures to their owners' hands.
+
+@@ s/sundown_pass.txt
+Name:Sundown Pass
+ManaCost:no cost
+Types:Land
+A:AB$ Mana | Cost$ T | Produced$ Combo R W | SpellDescription$ Add {R} or {W}.
+R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ LandTapped | ReplacementResult$ Updated | Description$ CARDNAME enters tapped unless you control two or more other lands.
+SVar:LandTapped:DB$ Tap | Defined$ Self | ETB$ True | ConditionPresent$ Land.YouCtrl | ConditionCompare$ LT2
+Oracle:Sundown Pass enters tapped unless you control two or more other lands.\n{T}: Add {R} or {W}.
+
+@@ s/swamp.txt
+Name:Swamp
+ManaCost:no cost
+Types:Basic Land Swamp
+Oracle:({T}: Add {B}.)
+
+@@ s/swords_to_plowshares.txt
+Name:Swords to Plowshares
+ManaCost:W
+Types:Instant
+A:SP$ ChangeZone | ValidTgts$ Creature | Origin$ Battlefield | Destination$ Exile | SubAbility$ DBGainLife | SpellDescription$ Exile target creature.
+SVar:DBGainLife:DB$ GainLife | Defined$ TargetedController | LifeAmount$ X | SpellDescription$ Its controller gains life equal to its power.
+SVar:X:Targeted$CardPower
+Oracle:Exile target creature. Its controller gains life equal to its power.
+
+@@ t/tablet_of_discovery.txt
+Name:Tablet of Discovery
+ManaCost:2 R
+Types:Artifact
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigMill | TriggerDescription$ When this artifact enters, mill a card. You may play that card this turn. (To mill a card, put the top card of your library into your graveyard.)
+SVar:TrigMill:DB$ Mill | Defined$ You | NumCards$ 1 | RememberMilled$ True | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | RememberObjects$ RememberedCard | StaticAbilities$ Play | SubAbility$ DBCleanup | ExileOnMoved$ Graveyard,Exile
+SVar:Play:Mode$ Continuous | MayPlay$ True | EffectZone$ Command | Affected$ Card.IsRemembered | AffectedZone$ Graveyard,Exile | Description$ You may play that card this turn.
+SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+A:AB$ Mana | Cost$ T | Produced$ R | SpellDescription$ Add {R}.
+A:AB$ Mana | Cost$ T | Produced$ R | Amount$ 2 | RestrictValid$ Spell.Instant,Spell.Sorcery | SpellDescription$ Add {R}{R}. Spend this mana only to cast instant and sorcery spells.
+Oracle:When this artifact enters, mill a card. You may play that card this turn. (To mill a card, put the top card of your library into your graveyard.)\n{T}: Add {R}.\n{T}: Add {R}{R}. Spend this mana only to cast instant and sorcery spells.
+
+@@ t/thalia_guardian_of_thraben.txt
+Name:Thalia, Guardian of Thraben
+ManaCost:1 W
+Types:Legendary Creature Human Soldier
+PT:2/1
+K:First Strike
+S:Mode$ RaiseCost | ValidCard$ Card.nonCreature | Type$ Spell | Amount$ 1 | Description$ Noncreature spells cost {1} more to cast.
+Oracle:First strike\nNoncreature spells cost {1} more to cast.
+
+@@ t/the_wondrous_wasp.txt
+Name:The Wondrous Wasp
+ManaCost:1 U
+Types:Legendary Creature Human Hero
+PT:2/1
+K:Flash
+K:Flying
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigTap | TriggerDescription$ Wasp's Sting — When CARDNAME enters, tap up to one target creature. It loses all abilities for as long as CARDNAME remains on the battlefield.
+SVar:TrigTap:DB$ Tap | ValidTgts$ Creature | TargetMin$ 0 | TargetMax$ 1 | TgtPrompt$ Select up to one target creature | SubAbility$ DBEffect
+SVar:DBEffect:DB$ Effect | StaticAbilities$ STLoseAB | RememberObjects$ Targeted | ForgetOnMoved$ Battlefield | ConditionDefined$ Targeted | ConditionPresent$ Card | Duration$ AsLongAsInPlay
+SVar:STLoseAB:Mode$ Continuous | Affected$ Card.IsRemembered | RemoveAllAbilities$ True | AffectedZone$ Battlefield | Description$ This permanent loses all abilities for as long as EFFECTSOURCE remains on the battlefield.
+Oracle:Flash\nFlying\nWasp's Sting — When The Wondrous Wasp enters, tap up to one target creature. It loses all abilities for as long as The Wondrous Wasp remains on the battlefield.
+
+@@ t/together_as_one.txt
+Name:Together as One
+ManaCost:6
+Types:Sorcery
+A:SP$ Draw | NumCards$ X | ValidTgts$ Player | SubAbility$ DBDamage | SpellDescription$ Converge — Target player draws X cards, CARDNAME deals X damage to any target, and you gain X life, where X is the number of colors of mana spent to cast this spell.
+SVar:DBDamage:DB$ DealDamage | ValidTgts$ Any | NumDmg$ X | SubAbility$ DBGainLife
+SVar:DBGainLife:DB$ GainLife | Defined$ You | LifeAmount$ X
+SVar:X:Count$Converge
+Oracle:Converge — Target player draws X cards, Together as One deals X damage to any target, and you gain X life, where X is the number of colors of mana spent to cast this spell.
+
+@@ t/traumatic_critique.txt
+Name:Traumatic Critique
+ManaCost:X U R
+Types:Instant
+A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ X | SubAbility$ DBDraw | SpellDescription$ CARDNAME deals X damage to any target. Draw two cards, then discard a card.
+SVar:DBDraw:DB$ Draw | Defined$ You | NumCards$ 2 | SubAbility$ DBDiscard
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 1 | Mode$ TgtChoose
+SVar:X:Count$xPaid
+DeckHas:Ability$Discard
+Oracle:Traumatic Critique deals X damage to any target. Draw two cards, then discard a card.
+
+@@ t/twinned_vision.txt
+Name:Twinned Vision
+ManaCost:1 UR
+Types:Instant
+A:SP$ Draw | NumCards$ 1 | ConditionDefined$ Self | ConditionPresent$ Card.wasCastFromYourHand | ConditionCompare$ EQ1 | SubAbility$ DBDraw | StackDescription$ SpellDescription | SpellDescription$ Draw a card. If this spell wasn't cast from your hand, draw two cards instead.
+SVar:DBDraw:DB$ Draw | NumCards$ 2 | ConditionDefined$ Self | ConditionPresent$ Card.wasCastFromYourHand | ConditionCompare$ EQ0 | StackDescription$ None
+K:Flashback:1 UR UR Discard<1/Card>
+Oracle:Draw a card. If this spell wasn't cast from your hand, draw two cards instead.\nFlashback—{1}{U/R}{U/R}, Discard a card. (You may cast this card from your graveyard for its flashback cost. Then exile it.)
+
+@@ v/vampire_nighthawk.txt
+Name:Vampire Nighthawk
+ManaCost:1 B B
+Types:Creature Vampire Shaman
+PT:2/3
+K:Flying
+K:Deathtouch
+K:Lifelink
+Oracle:Flying, deathtouch, lifelink
+
+@@ w/white_knight.txt
+Name:White Knight
+ManaCost:W W
+Types:Creature Human Knight
+PT:2/2
+K:First Strike
+K:Protection from black
+Oracle:First strike (This creature deals combat damage before creatures without first strike.)\nProtection from black (This creature can't be blocked, targeted, dealt damage, or enchanted by anything black.)
+
+@@ w/wild_ride.txt
+Name:Wild Ride
+ManaCost:R
+Types:Sorcery
+A:SP$ Pump | ValidTgts$ Creature | NumAtt$ +3 | KW$ Haste | SpellDescription$ Target creature gets +3/+0 and gains haste until end of turn.
+K:Harmonize:4 R
+Oracle:Target creature gets +3/+0 and gains haste until end of turn.\nHarmonize {4}{R} (You may cast this card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by {X}, where X is its power. Then exile this spell.)
+
+@@ w/winternight_stories.txt
+Name:Winternight Stories
+ManaCost:2 U
+Types:Sorcery
+A:SP$ Draw | NumCards$ 3 | SubAbility$ DBDiscard | SpellDescription$ Draw three cards.
+SVar:DBDiscard:DB$ Discard | Defined$ You | NumCards$ 2 | Mode$ TgtChoose | UnlessType$ Creature | StackDescription$ SpellDescription | SpellDescription$ Then discard two cards unless you discard a creature card.
+K:Harmonize:4 U
+Oracle:Draw three cards. Then discard two cards unless you discard a creature card.\nHarmonize {4}{U} (You may cast this card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by {X}, where X is its power. Then exile this spell.)

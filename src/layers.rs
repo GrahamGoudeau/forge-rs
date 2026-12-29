@@ -62,13 +62,15 @@ impl<'m> G<'m> {
             }
         } else {
             // What each face gives its slot is cached in G by slot and checked against the slot's face; only slots whose face changed are worked out again.
-            let c = &mut self.bc; unsafe { use core::arch::x86_64::*;
-                let ne = |k: usize| _mm512_cmpneq_epi16_mask(_mm512_loadu_si512(s.face.as_ptr().add(k) as *const _), _mm512_loadu_si512(c.face.as_ptr().add(k) as *const _)) as u64;
-                for i in bits((ne(0) | ne(32) << 32) & on) { let b: B = 1 << i; let f = &m.faces[s.face[i] as usize]; c.face[i] = s.face[i];
+            let c = &mut self.bc;
+            let nem: u64 = { #[cfg(all(target_arch = "x86_64", not(feature = "scalar")))] { unsafe { use core::arch::x86_64::*;let ne = |k: usize| _mm512_cmpneq_epi16_mask(_mm512_loadu_si512(s.face.as_ptr().add(k) as *const _), _mm512_loadu_si512(c.face.as_ptr().add(k) as *const _)) as u64; ne(0) | ne(32) << 32 } } #[cfg(not(all(target_arch = "x86_64", not(feature = "scalar"))))] { let mut x = 0u64; for i in 0..NS { if s.face[i] != c.face[i] { x |= 1 << i; } } x } };
+            {
+                for i in bits(nem & on) { let b: B = 1 << i; let f = &m.faces[s.face[i] as usize]; c.face[i] = s.face[i];
                     c.pw[i] = f.p as i16; c.tf[i] = f.t as i16; c.kw[i] = f.kw; c.types[i] = f.types; c.color[i] = if f.kw & kw::DEVOID != 0 { 0 } else { f.color }; c.tr[i] = f.trigs; c.st[i] = f.stats; c.rp[i] = f.repls;
                     let k = f.kinds as B; let set = |m: &mut B, on: bool| if on { *m |= b } else { *m &= !b };
                     set(&mut c.trg, k >> Ak::Trig as u8 & 1 != 0); set(&mut c.sta, k >> Ak::Stat as u8 & 1 != 0); set(&mut c.rep, k >> Ak::Repl as u8 & 1 != 0); set(&mut c.act, k >> Ak::Act as u8 & 1 != 0 || f.flags & ff::MODD != 0);
                     set(&mut c.man, f.mana != 0); set(&mut c.big, f.mana != 0 && f.mn > 1); set(&mut c.rman, f.mana != 0 && f.flags & ff::RMANA != 0); set(&mut c.lman, f.lmana != 0); set(&mut c.cman, f.flags & ff::CMANA != 0); set(&mut c.saga, f.saga > 0); for q in 0..6 { set(&mut c.mc[q], f.mana >> q & 1 != 0); } set(&mut c.cont, f.stats >> Stat::Continuous_ as u8 & 1 != 0); set(&mut c.dyn_, f.flags & ff::DYNS != 0); }
+                #[cfg(all(target_arch = "x86_64", not(feature = "scalar")))] unsafe { use core::arch::x86_64::*;
                 let (lo, hi) = (on as u32, (on >> 32) as u32);
                 for k in [0, 32] { let mk = if k == 0 { lo } else { hi }; _mm512_mask_storeu_epi16(s.pw.as_mut_ptr().add(k) as *mut _, mk, _mm512_loadu_si512(c.pw.as_ptr().add(k) as *const _)); _mm512_mask_storeu_epi16(s.tf.as_mut_ptr().add(k) as *mut _, mk, _mm512_loadu_si512(c.tf.as_ptr().add(k) as *const _)); _mm512_mask_storeu_epi16(s.types.as_mut_ptr().add(k) as *mut _, mk, _mm512_loadu_si512(c.types.as_ptr().add(k) as *const _)); }
                 _mm512_mask_storeu_epi8(s.color.as_mut_ptr() as *mut _, on, _mm512_loadu_si512(c.color.as_ptr() as *const _));
@@ -76,13 +78,15 @@ impl<'m> G<'m> {
                 for k in 0..8 { let mk = (on >> (8 * k)) as u8; _mm512_mask_storeu_epi64(s.kw.as_mut_ptr().add(8 * k) as *mut _, mk, _mm512_loadu_si512(c.kw.as_ptr().add(8 * k) as *const _));
                     tr = _mm512_mask_or_epi64(tr, mk, tr, _mm512_loadu_si512(c.tr.as_ptr().add(8 * k) as *const _)); st = _mm512_mask_or_epi64(st, mk, st, _mm512_loadu_si512(c.st.as_ptr().add(8 * k) as *const _)); rp = _mm512_mask_or_epi64(rp, mk, rp, _mm512_loadu_si512(c.rp.as_ptr().add(8 * k) as *const _)); }
                 s.modes = _mm512_reduce_or_epi64(tr) as u64; s.smodes = _mm512_reduce_or_epi64(st) as u64; s.rmodes = _mm512_reduce_or_epi64(rp) as u64; }
+                #[cfg(not(all(target_arch = "x86_64", not(feature = "scalar"))))] { let (mut tr, mut st, mut rp) = (0u64, 0u64, 0u64); for i in bits(on) { s.pw[i] = c.pw[i]; s.tf[i] = c.tf[i]; s.types[i] = c.types[i]; s.color[i] = c.color[i]; s.kw[i] = c.kw[i]; tr |= c.tr[i]; st |= c.st[i]; rp |= c.rp[i]; } s.modes = tr; s.smodes = st; s.rmodes = rp; } }
             s.trg = c.trg & on; s.sta = c.sta & on; s.rep = c.rep & on; s.act = c.act & on; s.man = c.man & on; s.big = c.big & on; s.rman = c.rman & on; s.lman = c.lman & on; s.cman = c.cman & on; s.saga = c.saga & on; for q in 0..6 { s.mc[q] = c.mc[q] & on; } s.dyns = (c.dyn_ | c.cman) & on != 0;
             for i in bits(c.cont & on) { let f = &m.faces[s.face[i] as usize]; for j in f.abils.at..f.abils.at + f.abils.n { let a = &m.abils[j as usize]; if a.k == Ak::Stat && m.get(a.params, K::MayPlay_).is_some() { s.mayp = true; } if a.k == Ak::Stat && a.mode == Stat::Continuous_ as u8 && a.zones >> zn::BF & 1 != 0 && n < NF && m.get(a.params, K::AffectedZone_).map_or(true, |z| z >> zn::BF & 1 != 0) { fe[n] = Fe { ts: s.tss[i], ab: j, lay: a.lay, i: i as u8, ..FZ }; n += 1; lay |= a.lay | (a.lay == 0) as u8; } } }
         }
         // The type and color sets from the per-slot values, 64 slots at a time: one masked test per bit (AVX-512).
-        unsafe { use core::arch::x86_64::*; let t0 = _mm512_loadu_si512(s.types.as_ptr() as *const _); let t1 = _mm512_loadu_si512(s.types.as_ptr().add(32) as *const _);
+        #[cfg(all(target_arch = "x86_64", not(feature = "scalar")))] unsafe { use core::arch::x86_64::*; let t0 = _mm512_loadu_si512(s.types.as_ptr() as *const _); let t1 = _mm512_loadu_si512(s.types.as_ptr().add(32) as *const _);
             for k in 0..13 { let b = _mm512_set1_epi16(1 << k); s.ty[k] = (_mm512_test_epi16_mask(t0, b) as u64 | (_mm512_test_epi16_mask(t1, b) as u64) << 32) & on; }
             let c = _mm512_loadu_si512(s.color.as_ptr() as *const _); for k in 0..5 { s.col[k] = _mm512_test_epi8_mask(c, _mm512_set1_epi8(1 << k)) & on; } }
+        #[cfg(not(all(target_arch = "x86_64", not(feature = "scalar"))))] { for k in 0..13 { let mut m = 0u64; for i in 0..NS { if s.types[i] >> k & 1 != 0 { m |= 1 << i; } } s.ty[k] = m & on; } for k in 0..5 { let mut m = 0u64; for i in 0..NS { if s.color[i] >> k & 1 != 0 { m |= 1 << i; } } s.col[k] = m & on; } }
         #[cfg(feature = "prof")] { let u = unsafe { core::arch::x86_64::_rdtsc() }; self.prof[8] += u - t; t = u; }
         let s = &mut self.s;
         for k in 0..s.ntmp as usize { let t = &s.tmp[k]; let l = match t.k { Tk::Regen | Tk::Prevent => 0, Tk::Kw1 => ly::ABIL, Tk::Pump => ly::MOD, Tk::SetPT => ly::SET, Tk::Types => ly::TYPE, Tk::Color => ly::COLOR, Tk::Ctl => ly::CTL, Tk::Switch => ly::SWITCH, Tk::None => 0, _ => ly::ABIL }; if n < NF { fe[n] = Fe { ts: t.ts, lay: l, i: k as u8, w: Wh::Tmp, ..FZ }; n += 1; lay |= l; } }
@@ -99,7 +103,7 @@ impl<'m> G<'m> {
         // tap mana abilities with a condition ("activate only if ..."): their colors count while it holds
         for i in bits(self.s.cman & on) { let f = &m.faces[self.s.face[i] as usize]; for j in f.abils.at..f.abils.at + f.abils.n { let a = &m.abils[j as usize]; if a.k != Ak::Mana || a.cost.n != 1 || m.costs[a.cost.at as usize] != C::Tap { continue; } let op = &m.ops[a.op as usize]; if op.flags & of::REST == 0 || op.flags & of::LIMIT != 0 { continue; } let Some(l) = m.get(op.params, K::Produced_) else { continue }; let it = self.ctx(j, self.sref(i), self.sctl(i), 0); if !self.req(op.params, &it) { continue; } let mut c = m.li(l)[1] as u8; self.s.man |= 1 << i; while c != 0 { self.s.mc[(c.trailing_zeros() as usize).min(5)] |= 1 << i; c &= c - 1; } } }
         let s = &mut self.s; s.plain = lay == 0 && !s.dyns; for i in 0..NS { s.pw[i] += s.p1[i] as i16; s.tf[i] += s.p1[i] as i16; }
-        let _ = kws; s.hst = 0; for k in 0..8 { s.hst |= (unsafe { use core::arch::x86_64::*; _mm512_test_epi64_mask(_mm512_loadu_si512(s.kw.as_ptr().add(8 * k) as *const _), _mm512_set1_epi64(kw::HASTE as i64)) } as B) << (8 * k); } s.hst &= on; // haste after layers, 8 slots a test
+        let _ = kws; s.hst = 0; #[cfg(all(target_arch = "x86_64", not(feature = "scalar")))] for k in 0..8 { s.hst |= (unsafe { use core::arch::x86_64::*; _mm512_test_epi64_mask(_mm512_loadu_si512(s.kw.as_ptr().add(8 * k) as *const _), _mm512_set1_epi64(kw::HASTE as i64)) } as B) << (8 * k); } #[cfg(not(all(target_arch = "x86_64", not(feature = "scalar"))))] for i in 0..NS { if s.kw[i] & kw::HASTE != 0 { s.hst |= 1 << i; } } s.hst &= on; // haste after layers, 8 slots a test
         let moved = (had ^ s.ctl[1]) & all; if moved != 0 { s.sick |= moved; s.atk &= !moved; s.blk &= !moved; }
         #[cfg(feature = "prof")] { let u = unsafe { core::arch::x86_64::_rdtsc() }; self.prof[12] += u - t; t = u; }
     }

@@ -13,3 +13,4 @@ oracle/record-games.log
 oracle/games*.jobs
 oracle/record-games*.log
 target-pgo/
+target-scalar/

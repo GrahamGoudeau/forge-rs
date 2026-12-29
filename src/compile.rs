@@ -26,7 +26,8 @@ impl B {
     /// Empty the tables, keep the type list. For counting coverage one card at a time.
     pub fn clear(&mut self) { let k = std::mem::take(&mut self.known); let c = std::mem::take(&mut self.creature); let t = std::mem::take(&mut self.tokens); *self = B { known: k, creature: c, tokens: t, ..B::default() }; self.zero(); }
     /// Token scripts, from data/tokens.txt (tools/cards.sh), by script name.
-    pub fn load_tokens(&mut self, file: &str) { for c in script::load(file, &mut |_| {}) { self.tokens.insert(c.path.clone(), c); } }
+    pub fn load_tokens(&mut self, file: &str) { self.tokens_from(&std::fs::read_to_string(file).expect("run tools/cards.sh first")) }
+    pub fn tokens_from(&mut self, text: &str) { for c in script::parse_all(text, &mut |_| {}) { self.tokens.insert(c.path.clone(), c); } }
     /// A token's face, compiled the first time it is named. Compiling it saves and restores the state of the card being compiled.
     fn token(&mut self, n: &str) -> Ix { if let Some(i) = self.tok.get(n) { return *i; } let Some(c) = self.tokens.get(n).cloned() else { return self.err("token script", "missing") }; let (sv, memo, d) = (std::mem::take(&mut self.sv), std::mem::take(&mut self.memo), self.depth); let i = self.faces.len() as Ix; self.tok.insert(n.into(), i); let f = self.card(&c); for k in f as usize..self.faces.len() { self.faces[k].flags |= ff::TOKEN; } (self.sv, self.memo, self.depth) = (sv, memo, d); f }
     fn err(&mut self, kind: &str, what: &str) -> Ix { self.errs.push(format!("{kind} {what}")); 0 }

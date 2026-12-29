@@ -1,0 +1,22 @@
+[package]
+name = "forge-web"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+forge = { path = "..", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+# native prep needs panics to unwind, so a broken deck is skipped instead of ending the run
+[profile.prep]
+inherits = "release"
+panic = "unwind"

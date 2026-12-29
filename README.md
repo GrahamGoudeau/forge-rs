@@ -4,6 +4,8 @@
 
 ![9,900x faster than Java Forge](speed.png)
 
+**Run it in your browser: [mtg.acyclic.sh](https://mtg.acyclic.sh).** The same engine, compiled to WebAssembly, plays hundreds of thousands of games a second across your CPU cores, with a live table that replays one game card by card.
+
 [TECHNIQUES.md](TECHNIQUES.md) explains how. [DESIGN.md](DESIGN.md) has the design rules, measurements and known gaps.
 
 ## Status
@@ -26,6 +28,8 @@ taskset -c 21 ./target/release/bench 300 50 21          # benchmark: cycles per 
 ```
 
 `data/` has Forge's card and token scripts. `oracle/decks/` has the decks the recordings use.
+
+`web/` is the browser build. `web/build.sh` picks the decks that compile completely, fetches card images from Scryfall and compiles the engine to WebAssembly into `web/site/`. Any static file server can host that folder. WebAssembly has no AVX-512, so the build uses the engine's portable code path. `cargo build --features scalar` uses that path natively, and the benchmark fingerprint is the same on both paths.
 
 ## Recordings
 

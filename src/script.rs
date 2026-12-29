@@ -21,4 +21,6 @@ pub fn parse(path: &str, text: &str, odd: &mut dyn FnMut(&str)) -> Card {
     c
 }
 /// Every card in data/cards.txt.
-pub fn load(file: &str, odd: &mut dyn FnMut(&str)) -> Vec<Card> { let s = std::fs::read_to_string(file).expect("run tools/cards.sh first"); let mut v = vec![]; for part in s[3..].split("\n@@ ") { let (p, t) = part.split_once('\n').unwrap(); v.push(parse(p, t, odd)); } v }
+pub fn load(file: &str, odd: &mut dyn FnMut(&str)) -> Vec<Card> { parse_all(&std::fs::read_to_string(file).expect("run tools/cards.sh first"), odd) }
+/// Every card in a cards.txt text.
+pub fn parse_all(s: &str, odd: &mut dyn FnMut(&str)) -> Vec<Card> { let mut v = vec![]; for part in s[3..].split("\n@@ ") { let (p, t) = part.split_once('\n').unwrap(); v.push(parse(p, t, odd)); } v }

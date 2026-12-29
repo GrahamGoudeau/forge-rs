@@ -6,6 +6,8 @@ license = "GPL-3.0-or-later"
 build = "build.rs"
 [features]
 prof = []
+# the portable code paths instead of AVX-512 and BMI2 (WebAssembly uses them; native builds can test them)
+scalar = []
 
 [dependencies]
 serde_json = "1"

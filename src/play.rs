@@ -20,9 +20,9 @@ impl<'m> G<'m> {
         if self.free { *pool = s.pool[p]; return true; }
         // Every free source makes one mana of one color and the cost has no hybrid: the greedy below takes the lowest free source of each color, then the lowest left, so count instead.
         if free & s.big == 0 && u64::from_ne_bytes(m.hy) == 0 && free & s.lman == 0 { let (mut u, mut t) = (0, 0); for k in 0..6 { u |= s.mc[k] & free; t += (s.mc[k] & free).count_ones(); } if u == free && t == free.count_ones() {
-            let mut pl = s.pool[p]; let mut tp = 0; for k in 0..6 { let a = m.c[k].min(pl[k]); pl[k] -= a; let need = (m.c[k] - a) as u32; if need > 0 { let f = s.mc[k] & free; if f.count_ones() < need { return false; } let b = if need >= 64 { f } else { unsafe { core::arch::x86_64::_pdep_u64((1u64 << need) - 1, f) } }; free ^= b; tp |= b; } }
+            let mut pl = s.pool[p]; let mut tp = 0; for k in 0..6 { let a = m.c[k].min(pl[k]); pl[k] -= a; let need = (m.c[k] - a) as u32; if need > 0 { let f = s.mc[k] & free; if f.count_ones() < need { return false; } let b = if need >= 64 { f } else { pdep((1u64 << need) - 1, f) }; free ^= b; tp |= b; } }
             let mut gen = (m.gen as i32 + self.cdelta).max(0) + m.x as i32 * x.max(0); for k in (0..6).rev() { if gen <= 0 { break; } let a = (pl[k] as i32).min(gen); pl[k] -= a as u8; gen -= a; }
-            if gen > 0 { if (free.count_ones() as i32) < gen { return false; } tp |= if gen >= 64 { free } else { unsafe { core::arch::x86_64::_pdep_u64((1u64 << gen) - 1, free) } }; }
+            if gen > 0 { if (free.count_ones() as i32) < gen { return false; } tp |= if gen >= 64 { free } else { pdep((1u64 << gen) - 1, free) }; }
             if *life > 0 && (s.life[p] as i32) < *life { return false; } *tap |= tp; *pool = pl; return true; } }
         let mut cs = [0u8; NS]; for k in 0..6 { for i in bits(s.mc[k] & free) { cs[i] |= 1 << k; } }
         let mut pl = s.pool[p]; let mut gen = (m.gen as i32 + self.cdelta).max(0) + m.x as i32 * x.max(0);
@@ -144,8 +144,11 @@ impl<'m> G<'m> {
         let flash = !main && (self.s.smodes | m.offs) >> (Stat::CastWithFlash_ as u8 & 63) & 1 != 0; // as_flash can say yes only if such a static exists
         // First which cards could be played at all, 32 at a time from the hand info (per-card branches mispredict); then the real checks for those, in hand order.
         let base = ZA_HAND + ZP * p; let valid = if nh >= 32 { !0u32 } else { (1u32 << nh) - 1 };
-        let (cl, cs, ch, cm) = unsafe { use core::arch::x86_64::*; let v = _mm512_loadu_si512(self.s.hi[p].as_ptr() as *const _); let t = |b: u16| _mm512_test_epi16_mask(v, _mm512_set1_epi16(b as i16));
+        #[cfg(all(target_arch = "x86_64", not(feature = "scalar")))] let (cl, cs, ch, cm) = unsafe { use core::arch::x86_64::*; let v = _mm512_loadu_si512(self.s.hi[p].as_ptr() as *const _); let t = |b: u16| _mm512_test_epi16_mask(v, _mm512_set1_epi16(b as i16));
             let land = t(hif::LAND); let le = if red { !0 } else { _mm512_cmple_epu16_mask(_mm512_and_si512(v, _mm512_set1_epi16(0xff)), _mm512_set1_epi16(avail.clamp(0, 255) as i16)) };
+            (if main && (self.s.lands[p] as i32) < 1 + self.s.xland[p] as i32 { land & valid } else { 0 }, !land & le & !t(hif::NOCOST) & if main || flash { !0 } else { t(hif::FAST) } & valid, if m.offa >> zn::HAND & 1 != 0 { t(hif::HAB) & valid } else { 0 }, t(hif::ALT) & valid) };
+        #[cfg(not(all(target_arch = "x86_64", not(feature = "scalar"))))] let (cl, cs, ch, cm) = { let hv = &self.s.hi[p]; let t = |b: u16| -> u32 { let mut r = 0u32; for q in 0..32 { if hv[q] & b != 0 { r |= 1 << q; } } r };
+            let land = t(hif::LAND); let le = if red { !0 } else { let a = avail.clamp(0, 255) as u16; let mut r = 0u32; for q in 0..32 { if hv[q] & 0xff <= a { r |= 1 << q; } } r };
             (if main && (self.s.lands[p] as i32) < 1 + self.s.xland[p] as i32 { land & valid } else { 0 }, !land & le & !t(hif::NOCOST) & if main || flash { !0 } else { t(hif::FAST) } & valid, if m.offa >> zn::HAND & 1 != 0 { t(hif::HAB) & valid } else { 0 }, t(hif::ALT) & valid) };
         let mut c = cl | cs | ch | cm; while c != 0 { let q = c.trailing_zeros() as usize; c &= c - 1; let e = self.s.zs[base + q]; let fi = self.s.ef[e as usize]; let f = &m.faces[fi as usize]; let r = self.now(e);
             if cl >> q & 1 != 0 { self.push_act(Act { k: 1, kind: 0, r, ab: 0, face: fi }); }
@@ -311,3 +314,6 @@ impl<'m> G<'m> {
         if go { let op = it.op; self.run(&mut it, op, 0)?; self.flush_cz()?; if op == m.warpop && op != 0 { let r = self.now(it.src.e); if self.s.zone[r.e as usize] == zn::EXILE { self.rel_set(rel::WARP, r, Ref::of(self.s.turn))?; } } } self.cease(it.id.e); Ok(())
     }
 }
+
+/// Deposit the low bits of `x` into the set bits of `m`, lowest first (BMI2 PDEP).
+#[inline] fn pdep(x: u64, m: u64) -> u64 { #[cfg(all(target_arch = "x86_64", not(feature = "scalar")))] { unsafe { core::arch::x86_64::_pdep_u64(x, m) } } #[cfg(not(all(target_arch = "x86_64", not(feature = "scalar"))))] { let (mut r, mut m, mut b) = (0u64, m, 1u64); while m != 0 { let low = m & m.wrapping_neg(); if x & b != 0 { r |= low; } m &= m - 1; b <<= 1; } r } }

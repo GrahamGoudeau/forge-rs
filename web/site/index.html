@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>forge-rs: Magic at 9,900x</title>
+<meta name="description" content="The Forge Magic: The Gathering rules engine, rewritten in Rust and compiled to WebAssembly. Play a million games in a browser tab.">
+<meta property="og:title" content="A million games of Magic in a browser tab">
+<meta property="og:description" content="The Forge rules engine, rewritten in Rust, running on every core of your machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%2214%22 y=%226%22 width=%2236%22 height=%2252%22 rx=%225%22 fill=%22%23ff3d7f%22/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="storm" aria-hidden="true"></canvas>
+
+<header class="hero">
+  <div class="kicker">forge-rs · Rust · WebAssembly</div>
+  <h1><span id="count" class="num">0</span><span class="unit">games of Magic</span></h1>
+  <p class="lede">played in this tab, right now. The Forge rules engine, rewritten in Rust and compiled to WebAssembly, on <b id="cores">0</b> cores of your machine.</p>
+  <div class="stats">
+    <div><span id="rate" class="num">0</span><label>games / second</label></div>
+    <div><span id="turns" class="num">0</span><label>turns played</label></div>
+    <div><span id="avg" class="num">0</span><label>turns per game</label></div>
+    <div><span id="clock" class="num">0.0s</span><label>running</label></div>
+  </div>
+  <div class="go">
+    <button id="start" class="big">Start</button>
+    <label class="workers">Cores <input id="workers" type="range" min="1" max="8" value="4"> <b id="wn">4</b></label>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button data-mode="h2h" class="on">Head to head</button>
+  <button data-mode="gauntlet">Gauntlet</button>
+  <button data-mode="million">Race to a million</button>
+</nav>
+
+<main>
+  <section id="h2h" class="mode on">
+    <div class="pick">
+      <select id="deckA"></select><span class="vs">vs</span><select id="deckB"></select>
+    </div>
+    <div class="bar"><div id="barA"></div><div id="barB"></div></div>
+    <div class="barlabels"><span id="pctA">–</span><span id="ci"></span><span id="pctB">–</span></div>
+    <h3>How long the games last</h3>
+    <div id="hist" class="hist"></div>
+  </section>
+
+  <section id="gauntlet" class="mode">
+    <p class="note">Every deck against every other deck, all at once. Each cell is how often the row deck beats the column deck.</p>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="million" class="mode">
+    <p class="note">Random matchups from all eleven decks until one million games are done.</p>
+    <div class="race"><div id="raceFill"></div><span id="raceText">0 / 1,000,000</span></div>
+    <div id="raceDone" class="done"></div>
+  </section>
+
+  <section class="table">
+    <div class="tablehead"><h2>Watch one</h2><span id="tinfo"></span></div>
+    <div id="board" class="board">
+      <div class="side top" id="side1">
+        <div class="who"><span class="deckname" id="name1"></span><span class="life" id="life1">20</span></div>
+        <div class="zone hand" data-z="h1"></div>
+        <div class="zone lands" data-z="l1"></div>
+        <div class="zone creatures" data-z="c1"></div>
+      </div>
+      <div class="mid"><div class="pile lib" id="lib1"></div><div class="stack" data-z="st"></div><div class="phase" id="phase"></div><div class="pile lib" id="lib0"></div></div>
+      <div class="side bottom" id="side0">
+        <div class="zone creatures" data-z="c0"></div>
+        <div class="zone lands" data-z="l0"></div>
+        <div class="zone hand" data-z="h0"></div>
+        <div class="who"><span class="deckname" id="name0"></span><span class="life" id="life0">20</span></div>
+      </div>
+      <div class="pile gy" id="gy1"></div><div class="pile gy" id="gy0"></div>
+      <div id="banner" class="banner"></div>
+    </div>
+  </section>
+
+  <section class="about">
+    <h2>What's running</h2>
+    <p><a href="https://github.com/GrahamGoudeau/forge-rs">forge-rs</a> is a rewrite of <a href="https://github.com/Card-Forge/forge">Forge</a>, the open-source Java rules engine for Magic: The Gathering. A turn costs about 9,100 CPU cycles natively. Java Forge spends about 90 million.</p>
+    <p>Here it runs as WebAssembly, one engine per core, in Web Workers. WebAssembly has no AVX-512, so it uses the engine's portable code path. That path plays exactly the same games as the native one.</p>
+    <p>The rules are real: stack, priority, combat, triggers, layers. The players are not smart. Both pick random legal moves. The six tournament decks are real Standard lists from Magic Online challenges. The five classic decks were built for this page from cards the engine supports.</p>
+    <p class="fine">Card images from <a href="https://scryfall.com">Scryfall</a>. Magic: The Gathering is a trademark of Wizards of the Coast. This project is not affiliated with or endorsed by Wizards of the Coast.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

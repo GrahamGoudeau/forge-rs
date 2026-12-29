@@ -1,5 +1,5 @@
 pub mod script;
-pub mod perf;
+#[cfg(target_arch = "x86_64")] pub mod perf;
 pub mod ir;
 pub mod compile;
 pub mod keywords;
