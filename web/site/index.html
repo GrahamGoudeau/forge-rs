@@ -17,18 +17,18 @@
 <canvas id="storm" aria-hidden="true"></canvas>
 
 <header class="hero">
-  <div class="kicker">forge-rs · Rust · WebAssembly</div>
-  <h1><span id="count" class="num">0</span><span class="unit">games of Magic</span></h1>
-  <p class="lede">played in this tab, right now. The Forge rules engine, rewritten in Rust and compiled to WebAssembly, on <b id="cores">0</b> cores of your machine.</p>
+  <div class="kicker">This tab has played</div>
+  <h1><span id="count" class="num">0</span><span class="unit">turns of Magic</span></h1>
+  <p class="lede">The Forge rules engine, rewritten in Rust and compiled to WebAssembly, running on <b id="cores">0</b> cores of your machine.</p>
   <div class="stats">
-    <div><span id="rate" class="num">0</span><label>games / second</label></div>
-    <div><span id="turns" class="num">0</span><label>turns played</label></div>
+    <div><span id="rate" class="num">0</span><label>turns / second</label></div>
+    <div><span id="games" class="num">0</span><label>games played</label></div>
     <div><span id="avg" class="num">0</span><label>turns per game</label></div>
     <div><span id="clock" class="num">0.0s</span><label>running</label></div>
   </div>
   <div class="versus">
-    <div class="vrow rs"><span class="vname">forge-rs, this tab</span><span class="vbar"><i id="rsBar"></i></span><span id="rsCount" class="num">0</span></div>
-    <div class="vrow jf"><span class="vname">Java Forge, same cores</span><span class="vbar"><i id="jfBar"></i></span><span id="jfCount" class="num">0.0</span></div>
+    <div class="vrow rs"><span class="vname">forge-rs, this tab</span><span class="vbar"><i id="rsBar"></i></span><span id="rsCount" class="num">0 turns</span></div>
+    <div class="vrow jf"><span class="vname">Standard Java Forge<small>bar enlarged 1,000x</small></span><span class="vbar"><i id="jfBar"></i></span><span id="jfCount" class="num">0.0 turns</span></div>
     <p class="vnote"><b id="times" class="num">–</b> faster than Java Forge, running in your browser.</p>
   </div>
   <div class="go">
@@ -90,7 +90,7 @@
     <h2>What's running</h2>
     <p><a href="https://github.com/GrahamGoudeau/forge-rs">forge-rs</a> is a rewrite of <a href="https://github.com/Card-Forge/forge">Forge</a>, the open-source Java program that plays Magic: The Gathering by the full rules. Built as a regular program for a desktop processor, forge-rs plays a turn of Magic in about 9,100 CPU cycles, a few millionths of a second. Java Forge needs about 90 million.</p>
     <p>This page runs the same engine compiled to WebAssembly, the code format browsers run at close to native speed. Each CPU core gets its own copy of the engine, working in the background, so the page stays responsive while it plays.</p>
-    <p>The Java Forge counter is not a second engine running. It shows the pace Java Forge would keep: about 90 million CPU cycles per turn, at 4 GHz, on as many cores as this tab uses, with games as long as the ones played here.</p>
+    <p>The Java Forge counter is not a second engine running. It shows the pace Java Forge would keep: about 90 million CPU cycles per turn, at 4 GHz, on as many cores as this tab uses.</p>
     <p>On a desktop processor, part of the engine's speed comes from AVX-512: processor instructions that work on 64 values at once, such as every card on the battlefield. Browsers can't use them, so this build does the same work one value at a time. It is slower, but it plays the same games: given the same random seed, the browser and desktop builds make every decision the same way.</p>
     <p>The rules are real: the stack, priority, combat, triggered abilities, continuous effects. The players are not smart. Both pick random legal moves. The six tournament decks are real Standard lists from Magic Online challenges. The five classic decks were built for this page from cards the engine supports.</p>
     <p class="fine">Card images from <a href="https://scryfall.com">Scryfall</a>. Magic: The Gathering is a trademark of Wizards of the Coast. This project is not affiliated with or endorsed by Wizards of the Coast.</p>

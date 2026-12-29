@@ -87,24 +87,25 @@ function start() {
 function stop() { S.running = false; $('start').textContent = 'Start'; $('start').classList.remove('stop'); }
 
 // ---------- numbers on screen ----------
-const rateLog = []; let shown = 0, lastText = 0, lastMilestone = 0;
+const rateLog = []; let shown = 0, lastText = 0, lastMilestone = 0; // shown: the turn count on screen, catching up with the real one
 function numbers(now) {
   if (S.running) { const d = (now - S.last) / 1000; S.elapsed += d; if (S.mode === 'million') S.mElapsed += d; S.forgeTurns += d * pool.filter((w) => !w.retire).length * FORGE_TURNS_PER_CORE_SECOND; } S.last = now;
-  rateLog.push([now, S.games]); while (rateLog.length > 2 && now - rateLog[0][0] > 1500) rateLog.shift();
-  shown += (S.games - shown) * 0.18; if (S.games - shown < 1) shown = S.games;
+  rateLog.push([now, S.turns]); while (rateLog.length > 2 && now - rateLog[0][0] > 1500) rateLog.shift();
+  shown += (S.turns - shown) * 0.18; if (S.turns - shown < 1) shown = S.turns;
   if (now - lastText < 50) return; lastText = now;
   $('count').textContent = fmt(shown);
-  const [t0, g0] = rateLog[0]; const rate = now > t0 ? (S.games - g0) / ((now - t0) / 1000) : 0;
+  const [t0, g0] = rateLog[0]; const rate = now > t0 ? (S.turns - g0) / ((now - t0) / 1000) : 0;
   $('rate').textContent = fmt(S.running ? rate : 0);
-  $('turns').textContent = fmt(S.turns);
+  $('games').textContent = fmt(S.games);
   $('avg').textContent = S.games ? (S.turns / S.games).toFixed(1) : '0';
   $('clock').textContent = S.elapsed.toFixed(1) + 's';
-  const tpg = S.games ? S.turns / S.games : 17; const jf = S.forgeTurns / tpg;
-  $('rsCount').textContent = fmt(shown); $('jfCount').textContent = jf < 1000 ? jf.toFixed(1) : fmt(jf);
-  $('jfBar').style.width = (shown ? Math.min(100, (100 * jf) / shown) : 0) + '%';
+  const jf = S.forgeTurns;
+  $('rsCount').textContent = fmt(shown) + ' turns'; $('jfCount').textContent = (jf < 1000 ? jf.toFixed(1) : fmt(jf)) + ' turns';
+  // drawn 1,000 times longer than its true share; at its true size it would be under a pixel
+  $('jfBar').style.width = (shown ? Math.min(100, (100 * 1000 * jf) / shown) : 0) + '%';
   if (S.forgeTurns > 0 && S.turns > 0) $('times').textContent = fmt(S.turns / S.forgeTurns) + 'x';
-  const m = Math.pow(10, Math.floor(Math.log10(Math.max(1, S.games))));
-  if (m >= 10000 && m > lastMilestone) { lastMilestone = m; $('count').animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' }); }
+  const m = Math.pow(10, Math.floor(Math.log10(Math.max(1, S.turns))));
+  if (m >= 100000 && m > lastMilestone) { lastMilestone = m; $('count').animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' }); }
 }
 let lastPanel = 0;
 function panels(now) {
