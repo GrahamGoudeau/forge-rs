@@ -1,0 +1,15 @@
+target/
+oracle/cases
+jobs/
+local.env
+oracle/cls/
+oracle/java/Rec.java
+oracle/names.txt
+target-poc
+oracle/record.log
+target-poc*
+oracle/games.jobs
+oracle/record-games.log
+oracle/games*.jobs
+oracle/record-games*.log
+target-pgo/

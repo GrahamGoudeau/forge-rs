@@ -1,0 +1,21 @@
+[package]
+name = "forge"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+build = "build.rs"
+[features]
+prof = []
+
+[dependencies]
+serde_json = "1"
+flate2 = "1"
+libc = "0.2"
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+debug = 1
+[profile.dev]
+opt-level = 1

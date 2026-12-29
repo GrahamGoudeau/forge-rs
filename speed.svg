@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="1200" height="660" fill="#ffffff"/>
+<text x="130" y="52" font-size="30" font-weight="700" fill="#1f2328">9,900x faster than Java Forge</text>
+<text x="130" y="86" font-size="18" fill="#59636e">One game turn, one core. 90 million CPU cycles down to 9,100.</text>
+<line x1="130" x2="1140" y1="550.0" y2="550.0" stroke="#e6e8eb" stroke-width="1"/>
+<text x="116" y="556.0" font-size="16" fill="#59636e" text-anchor="end">0x</text>
+<line x1="130" x2="1140" y1="471.8" y2="471.8" stroke="#e6e8eb" stroke-width="1"/>
+<text x="116" y="477.8" font-size="16" fill="#59636e" text-anchor="end">2,000x</text>
+<line x1="130" x2="1140" y1="393.6" y2="393.6" stroke="#e6e8eb" stroke-width="1"/>
+<text x="116" y="399.6" font-size="16" fill="#59636e" text-anchor="end">4,000x</text>
+<line x1="130" x2="1140" y1="315.5" y2="315.5" stroke="#e6e8eb" stroke-width="1"/>
+<text x="116" y="321.5" font-size="16" fill="#59636e" text-anchor="end">6,000x</text>
+<line x1="130" x2="1140" y1="237.3" y2="237.3" stroke="#e6e8eb" stroke-width="1"/>
+<text x="116" y="243.3" font-size="16" fill="#59636e" text-anchor="end">8,000x</text>
+<line x1="130" x2="1140" y1="159.1" y2="159.1" stroke="#e6e8eb" stroke-width="1"/>
+<text x="116" y="165.1" font-size="16" fill="#59636e" text-anchor="end">10,000x</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="3" points="190.0,550.0 486.7,323.0 783.3,287.4 1080.0,163.4"/>
+<circle cx="190.0" cy="550.0" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
+<text x="208.0" y="538.0" font-size="20" font-weight="700" fill="#1f2328">1x</text>
+<text x="240.0" y="538.0" font-size="15" fill="#59636e">90,000,000 cycles</text>
+<text x="190.0" y="584" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle">Java Forge</text>
+<text x="190.0" y="606" font-size="15" fill="#59636e" text-anchor="middle">the reference</text>
+<circle cx="486.7" cy="323.0" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
+<text x="486.7" y="301.0" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">5,806x</text>
+<text x="504.7" y="349.0" font-size="15" fill="#59636e" text-anchor="start">15,500 cycles</text>
+<text x="486.7" y="584" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle">Rust engine</text>
+<text x="486.7" y="606" font-size="15" fill="#59636e" text-anchor="middle">Dec 28, evening</text>
+<circle cx="783.3" cy="287.4" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
+<text x="783.3" y="265.4" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">6,716x</text>
+<text x="783.3" y="317.4" font-size="15" fill="#59636e" text-anchor="middle">13,400 cycles</text>
+<text x="783.3" y="584" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle">Rust engine</text>
+<text x="783.3" y="606" font-size="15" fill="#59636e" text-anchor="middle">Dec 29, 2 a.m.</text>
+<circle cx="1080.0" cy="163.4" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
+<text x="1080.0" y="141.4" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">9,890x</text>
+<text x="1080.0" y="193.4" font-size="15" fill="#59636e" text-anchor="middle">9,100 cycles</text>
+<text x="1080.0" y="584" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle">Rust engine</text>
+<text x="1080.0" y="606" font-size="15" fill="#59636e" text-anchor="middle">Dec 29, 9 a.m.</text>
+<text x="150" y="198.2" font-size="17" font-weight="600" fill="#1f2328">The rewrite: 5,800x</text>
+<text x="150" y="220.2" font-size="14" fill="#59636e">one flat 8 KB state,</text>
+<text x="150" y="238.2" font-size="14" fill="#59636e">cards compiled to tables</text>
+<text x="783.3" y="409.3" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle">Overnight tuning: 1.7x more</text>
+<text x="783.3" y="431.3" font-size="14" fill="#59636e" text-anchor="middle">AVX-512 masks, PDEP mana planning, fewer state copies</text>
+</svg>
