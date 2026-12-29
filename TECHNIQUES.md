@@ -14,7 +14,7 @@ Forge's card scripts compile ahead of time into tables: selectors, amounts, acti
 
 ## Sets are bitmasks
 
-Each permanent on the battlefield sits in one of 64 numbered slots, so a set of permanents is a 64-bit mask. "Untapped creatures an opponent controls" is a few ANDs. Zones, selectors and combat all work this way. AVX-512 builds masks over all 64 slots at once, and mana planning uses PDEP.
+Each permanent on the battlefield sits in one of 64 numbered slots, so a set of permanents is a 64-bit mask. "Untapped creatures an opponent controls" is a few ANDs. Zones, selectors and combat all work this way. On processors that have AVX-512 (instructions that work on 64 values at once), one instruction builds a mask over all 64 slots. Mana planning uses PDEP, an instruction that places bits into chosen positions, to pick which mana sources to tap.
 
 ## References carry a zone counter
 

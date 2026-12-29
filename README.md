@@ -29,7 +29,7 @@ taskset -c 21 ./target/release/bench 300 50 21          # benchmark: cycles per 
 
 `data/` has Forge's card and token scripts. `oracle/decks/` has the decks the recordings use.
 
-`web/` is the browser build. `web/build.sh` picks the decks that compile completely, fetches card images from Scryfall and compiles the engine to WebAssembly into `web/site/`. Any static file server can host that folder. WebAssembly has no AVX-512, so the build uses the engine's portable code path. `cargo build --features scalar` uses that path natively, and the benchmark fingerprint is the same on both paths.
+`web/` is the browser build. `web/build.sh` picks the decks that compile completely, fetches card images from Scryfall and compiles the engine to WebAssembly into `web/site/`. Any static file server can host that folder. The desktop build gets part of its speed from AVX-512, processor instructions that work on 64 values at once. Browsers can't run them, so the WebAssembly build uses plain versions of the same code. `cargo build --features scalar` builds those plain versions natively, and the benchmark's game fingerprint matches the AVX-512 build, so both make every decision the same way.
 
 ## Recordings
 

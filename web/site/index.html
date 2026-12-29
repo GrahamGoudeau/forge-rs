@@ -83,9 +83,10 @@
 
   <section class="about">
     <h2>What's running</h2>
-    <p><a href="https://github.com/GrahamGoudeau/forge-rs">forge-rs</a> is a rewrite of <a href="https://github.com/Card-Forge/forge">Forge</a>, the open-source Java rules engine for Magic: The Gathering. A turn costs about 9,100 CPU cycles natively. Java Forge spends about 90 million.</p>
-    <p>Here it runs as WebAssembly, one engine per core, in Web Workers. WebAssembly has no AVX-512, so it uses the engine's portable code path. That path plays exactly the same games as the native one.</p>
-    <p>The rules are real: stack, priority, combat, triggers, layers. The players are not smart. Both pick random legal moves. The six tournament decks are real Standard lists from Magic Online challenges. The five classic decks were built for this page from cards the engine supports.</p>
+    <p><a href="https://github.com/GrahamGoudeau/forge-rs">forge-rs</a> is a rewrite of <a href="https://github.com/Card-Forge/forge">Forge</a>, the open-source Java program that plays Magic: The Gathering by the full rules. Built as a regular program for a desktop processor, forge-rs plays a turn of Magic in about 9,100 CPU cycles, a few millionths of a second. Java Forge needs about 90 million.</p>
+    <p>This page runs the same engine compiled to WebAssembly, the code format browsers run at close to native speed. Each CPU core gets its own copy of the engine, working in the background, so the page stays responsive while it plays.</p>
+    <p>On a desktop processor, part of the engine's speed comes from AVX-512: processor instructions that work on 64 values at once, such as every card on the battlefield. Browsers can't use them, so this build does the same work one value at a time. It is slower, but it plays the same games: given the same random seed, the browser and desktop builds make every decision the same way.</p>
+    <p>The rules are real: the stack, priority, combat, triggered abilities, continuous effects. The players are not smart. Both pick random legal moves. The six tournament decks are real Standard lists from Magic Online challenges. The five classic decks were built for this page from cards the engine supports.</p>
     <p class="fine">Card images from <a href="https://scryfall.com">Scryfall</a>. Magic: The Gathering is a trademark of Wizards of the Coast. This project is not affiliated with or endorsed by Wizards of the Coast.</p>
   </section>
 </main>

@@ -241,6 +241,7 @@ async function main() {
   $('workers').max = cores; $('workers').value = S.want; setWorkers(S.want);
   $('workers').oninput = (ev) => setWorkers(+ev.target.value);
   $('start').onclick = () => (S.running ? stop() : start());
+  start();
   for (const id of ['deckA', 'deckB']) $(id).onchange = () => { S.h2h = { g: 0, a: 0, b: 0 }; S.hist.fill(0); };
   document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => {
     const was = S.running; stop();
