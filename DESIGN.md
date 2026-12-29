@@ -1,5 +1,7 @@
 # forge-rs: rewrite of Forge for speed
 
+These are the working notes kept while building forge-rs, in the order things were decided and measured. They are dense and use the project's own terms. Read [TECHNIQUES.md](TECHNIQUES.md) first.
+
 Scope: all of Forge. Order: rules engine and card compiler, then AI, then interface and game modes.
 Budget: 50,000 cycles per turn inside a rollout, on one Zen 5 core. Stop and rethink above 200,000.
 License: derived from Forge, GPL-3.

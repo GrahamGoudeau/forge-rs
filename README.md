@@ -8,10 +8,10 @@
 
 ## Status
 
-- **Speed:** 9,100 to 9,300 cycles per turn on one Zen 5 core (Threadripper 9960X). Undoing a move costs about 90.
+- **Speed:** 9,100 to 9,300 cycles per turn on one Zen 5 core (Threadripper 9960X), over a fixed benchmark of 15,000 games. Taking a move back costs about 90 cycles.
 - **Search:** a transposition table makes end-of-turn search 19 to 64 times faster. One position went from a 23-second timeout to solved in 3.6 seconds.
 - **Cards:** 22,129 of 34,465 compile. The rest are refused, with a counted reason, rather than played wrong.
-- **Against Forge:** 1,596 of 7,915 replayable recorded games match Forge at every priority point. 86.2% of 131,671 single-card scenarios match.
+- **Against Forge:** forge-rs replays recordings of Java Forge games and compares the game state at every step. Of 7,915 recorded games that use only compiled cards, 1,596 match Forge to the end. Of 131,671 recorded single-card tests, 86.2% match to the end.
 
 ## Build
 
@@ -31,11 +31,11 @@ taskset -c 21 ./target/release/bench 300 50 21          # benchmark: cycles per 
 
 The recordings are 2.3 GB, so they're release assets, not in git. Unpack them into `oracle/cases/`.
 
-The recorder (`oracle/build.sh`, `rec.sh`, `stream.sh`) needs Forge 2.0.16 in `$FORGE_LAB/engine/forge`, plus local speed patches to Forge that aren't in this repo.
+To make new recordings you need Java Forge. The recorder (`oracle/build.sh`, `rec.sh`, `stream.sh`) expects a Forge 2.0.16 build at `$FORGE_LAB/engine/forge`. The recordings here were made with some speed patches to Forge that aren't in this repo.
 
 ## What it isn't
 
-There's no interface, no opponent worth playing and no game modes. It's a rules engine, a card compiler, a random pilot and a search harness.
+There's no interface, no opponent worth playing and no game modes. It's a rules engine, a card compiler, a player that picks random legal moves, and code for searching ahead.
 
 ## License
 

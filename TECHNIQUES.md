@@ -1,6 +1,6 @@
 # How it's fast
 
-Java Forge spends about 90 million CPU cycles on a turn of Magic. forge-rs spends about 9,100.
+Java Forge spends about 90 million CPU cycles on a turn of Magic. forge-rs spends about 9,100. The engine is built for search: an AI that plays thousands of games forward from a position to pick a move. So the costs that matter are playing a turn, copying a position and taking a move back.
 
 ## The game is one struct
 
@@ -14,27 +14,27 @@ Forge's card scripts compile ahead of time into tables: selectors, amounts, acti
 
 ## Sets are bitmasks
 
-A set of permanents is a mask with one bit per battlefield slot. "Untapped creatures an opponent controls" is a few ANDs. Zones, selectors and combat all work this way. AVX-512 builds masks over all 64 slots at once, and mana planning uses PDEP.
+Each permanent on the battlefield sits in one of 64 numbered slots, so a set of permanents is a 64-bit mask. "Untapped creatures an opponent controls" is a few ANDs. Zones, selectors and combat all work this way. AVX-512 builds masks over all 64 slots at once, and mana planning uses PDEP.
 
 ## References carry a zone counter
 
-A reference is an entity id plus a zone change counter. When a card changes zones the counter moves and old references stop matching. That is rule 400.7 in one integer compare. Slots are reused in rotation, so a permanent that just left can still be read for last known information.
+A reference to a card is its id plus a counter of how many times it has changed zones. When a card changes zones the counter moves and old references stop matching. Magic's rules say exactly this (rule 400.7: a card that changes zones is a new object), and here it costs one integer compare. Battlefield slots are reused in rotation, so a permanent that just died can still be read. Rules like "when this dies, deal damage equal to its power" need that.
 
 ## One dirty flag for the layer system
 
-Anything that can change characteristics sets one flag. The next read rebuilds every permanent, about 110 cycles for the whole battlefield. That is cheaper than tracking dependencies, and there is nothing to get out of sync.
+A permanent's power, types and abilities depend on every effect around it (Magic calls this the layer system). Anything that can change them sets one flag. The next read rebuilds every permanent, about 110 cycles for the whole battlefield. That is cheaper than tracking dependencies, and there is nothing to get out of sync.
 
 ## Events check a bit first
 
-Each event type has a bit in a mask of live listeners. Most events have no listener and cost one test.
+Every event (a card drawn, damage dealt, a creature dying) might trigger an ability or be replaced by one. Each event type has a bit in a mask of the abilities in play that listen for it. Most events have no listener and cost one test.
 
 ## Choices suspend by rerunning
 
-Effects are straight-line code that calls `choose`. In a rollout the pilot answers on the spot. At a search root `choose` returns `Suspend`. To resume, the engine restores the state from the start of the action and reruns it with the answers so far. No coroutines, no continuations. Restoring is a memcpy, so rerunning is cheap.
+Card effects often ask a player to choose: a target, a mode, which cards to discard. Effects are written as plain straight-line code that calls `choose`. When a game is played out quickly, the code that plays for each player (the pilot) answers on the spot. When search wants to branch on a choice, `choose` returns `Suspend` instead, and the effect stops. To continue down a branch, the engine restores the state from the start of the effect and runs it again, feeding in the answers given so far. No coroutines, no continuations. Restoring is a memcpy, so rerunning is cheap.
 
 ## Libraries have no order
 
-A library has no order until a card in it is seen. Each draw samples a card, so every rollout reshuffles hidden information for free.
+A library has no order until a card in it is seen. Each draw picks a random card from it, so every game that search plays forward sees a fresh guess at the hidden cards, with no shuffle code.
 
 ## Dead steps are skipped
 
@@ -44,11 +44,11 @@ Each player has a quiet bit, cleared by anything that could make an action legal
 
 ## Recordings of Forge
 
-Java Forge games were recorded with every action, choice, shuffle and random number, and the full state at every priority point. Replay feeds the same decisions to forge-rs and stops at the first mismatch. 1,596 of 7,915 replayable whole games match to the end. So do 86.2% of 131,671 single-card scenarios.
+Java Forge games were recorded with every action, choice, shuffle and random number, and the full game state each time a player got priority. Replay feeds the same decisions to forge-rs, compares the state at each of those points and stops at the first mismatch. 7,915 recorded games use only cards that forge-rs compiles, and 1,596 of them match Forge to the end. Of 131,671 recorded single-card tests, 86.2% match to the end.
 
 ## The fingerprint
 
-The benchmark hashes every game it plays. A speed change has to leave the hash identical.
+The benchmark plays a fixed set of 15,000 games and hashes the results. A change made for speed has to leave the hash identical, so a speedup can't quietly change how the game plays.
 
 ## Refusals
 
@@ -56,4 +56,4 @@ If the engine can't play a card right, the card doesn't compile, and the compile
 
 # Who wrote it
 
-AI coding agents wrote most of the effect, keyword and selector code, one family per job, from Forge's Java source and the failing recordings. A job merged only if held-out recordings improved, nothing regressed and the cycle budget held.
+AI coding agents wrote most of the effect, keyword and selector code, one family per job (all the ways to deal damage, say), from Forge's Java source and the recordings that failed. Some recordings were kept back, and the agents never saw them. A job merged only if those kept-back recordings improved, nothing else got worse and a turn still cost under 50,000 cycles.
